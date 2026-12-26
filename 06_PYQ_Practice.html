@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complete PYQ &amp; Official Practice Bank — AIMLCZG512 DRL</title>
+<style>
+:root {
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --surface-2: #eef2ff;
+  --text: #0f172a;
+  --muted: #475569;
+  --border: #e2e8f0;
+  --primary: #4f46e5;
+  --primary-soft: rgba(79,70,229,0.10);
+  --accent: #0d9488;
+  --accent-soft: rgba(13,148,136,0.10);
+  --warn: #d97706;
+  --warn-soft: rgba(217,119,6,0.12);
+  --danger: #dc2626;
+  --danger-soft: rgba(220,38,38,0.10);
+  --success: #059669;
+  --success-soft: rgba(5,150,105,0.12);
+  --formula-bg: #0f172a;
+  --formula-text: #f8fafc;
+  --shadow: 0 4px 20px rgba(15,23,42,0.06);
+  --radius: 14px;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #273449;
+  --primary: #818cf8;
+  --primary-soft: rgba(129,140,248,0.16);
+  --accent: #2dd4bf;
+  --accent-soft: rgba(45,212,191,0.14);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251,191,36,0.15);
+  --danger: #f87171;
+  --danger-soft: rgba(248,113,113,0.15);
+  --success: #34d399;
+  --success-soft: rgba(52,211,153,0.15);
+  --formula-bg: #020617;
+  --formula-text: #e2e8f0;
+  --shadow: 0 6px 24px rgba(0,0,0,0.45);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 90;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.menu-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface-2);
+  color: var(--text); cursor: pointer; font-size: 18px;
+}
+.brand { font-weight: 800; font-size: 15px; color: var(--primary); letter-spacing: -0.2px; }
+.brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
+.search-wrap { flex: 1; min-width: 180px; max-width: 360px; position: relative; }
+.search-wrap input {
+  width: 100%; padding: 8px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  font-size: 13px; outline: none;
+}
+.search-wrap input:focus { border-color: var(--primary); }
+.progress-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 999px;
+  background: var(--primary-soft); color: var(--primary);
+  font-size: 12px; font-weight: 700;
+}
+.pbar-mini { width: 70px; height: 7px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.pbar-mini > span { display: block; height: 100%; background: var(--primary); width: 0%; transition: width .3s; }
+.theme-btn {
+  padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 600;
+}
+.layout { display: flex; min-height: calc(100vh - 60px); }
+.sidebar {
+  width: 270px; flex-shrink: 0;
+  background: var(--surface); border-right: 1px solid var(--border);
+  padding: 18px 14px; position: sticky; top: 60px; height: calc(100vh - 60px);
+  overflow-y: auto; transition: transform .25s ease;
+}
+.sidebar h4 {
+  margin: 0 0 10px; font-size: 11px; text-transform: uppercase;
+  letter-spacing: 0.8px; color: var(--muted);
+}
+.nav-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; margin-bottom: 4px; border-radius: 9px;
+  color: var(--text); text-decoration: none; font-size: 13px; font-weight: 500;
+  border: 1px solid transparent; transition: all .15s;
+}
+.nav-link:hover { background: var(--primary-soft); color: var(--primary); }
+.nav-link .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; }
+.nav-link.done .dot { background: var(--success); border-color: var(--success); }
+.main {
+  flex: 1; min-width: 0; padding: 24px clamp(14px, 3vw, 40px) 80px;
+  max-width: 1040px; margin: 0 auto;
+}
+.hero {
+  background: linear-gradient(135deg, #4f46e5 0%, #0d9488 100%);
+  color: #ffffff; border-radius: 18px; padding: 28px 26px; margin-bottom: 24px;
+  box-shadow: 0 12px 30px rgba(79,70,229,0.22);
+}
+.hero .badge {
+  display: inline-block; padding: 4px 10px; border-radius: 999px;
+  background: rgba(255,255,255,0.20); font-size: 12px; font-weight: 700; margin-bottom: 10px;
+}
+.hero h1 { margin: 0 0 8px; font-size: clamp(22px, 3.2vw, 32px); line-height: 1.2; }
+.hero p { margin: 0; opacity: 0.94; font-size: 15px; max-width: 760px; }
+.section-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px 22px; margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+.sec-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.sec-head h2 { margin: 0; font-size: clamp(18px, 2.2vw, 22px); color: var(--text); }
+.done-btn {
+  padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.done-btn.is-done { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+.callout {
+  border-radius: 12px; padding: 14px 16px; margin: 14px 0;
+  border-left: 4px solid var(--primary); background: var(--primary-soft);
+}
+.callout.analogy { border-left-color: #ec4899; background: rgba(236,72,153,0.09); }
+.callout.tip { border-left-color: var(--accent); background: var(--accent-soft); }
+.callout.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.callout.danger { border-left-color: var(--danger); background: var(--danger-soft); }
+.callout strong.label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+.formula-box {
+  background: var(--formula-bg); color: var(--formula-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  padding: 14px 18px; border-radius: 12px; margin: 12px 0;
+  overflow-x: auto; font-size: 14px; line-height: 1.7;
+  border: 1px solid rgba(148,163,184,0.22);
+}
+.formula-box .f-title { color: #93c5fd; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; font-family: inherit; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 14px 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 14px 0; }
+.mini-card {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+}
+.mini-card h4 { margin: 0 0 6px; font-size: 15px; color: var(--primary); }
+.table-wrap { overflow-x: auto; margin: 14px 0; border-radius: 10px; border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--surface-2); font-weight: 700; color: var(--text); }
+tr:last-child td { border-bottom: none; }
+.tag {
+  display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  vertical-align: middle; margin-right: 4px;
+}
+.tag-pyq { background: var(--danger-soft); color: var(--danger); }
+.tag-practice { background: var(--accent-soft); color: var(--accent); }
+.tag-mock { background: var(--warn-soft); color: var(--warn); }
+.tag-ok { background: var(--success-soft); color: var(--success); }
+.tag-unit { background: var(--primary-soft); color: var(--primary); }
+.svg-wrap {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px; margin: 14px 0; text-align: center; overflow-x: auto;
+}
+.svg-wrap svg { max-width: 100%; height: auto; display: inline-block; }
+.lab-box {
+  background: var(--bg); border: 2px solid var(--primary); border-radius: 14px;
+  padding: 18px; margin: 16px 0;
+}
+.lab-box h3 { margin: 0 0 6px; color: var(--primary); font-size: 17px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0; }
+.ctrl { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; min-width: 130px; }
+.ctrl input[type="range"] { accent-color: var(--primary); cursor: pointer; }
+.ctrl input[type="number"], .ctrl select {
+  padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: 13px;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 9px; border: 1px solid transparent;
+  background: var(--primary); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+}
+.btn:hover { opacity: 0.92; }
+.btn.sec { background: var(--surface); color: var(--text); border-color: var(--border); }
+.btn.acc { background: var(--accent); color: #fff; }
+.btn.warn { background: var(--warn); color: #fff; }
+.btn.sm { padding: 5px 10px; font-size: 12px; }
+.qa-item {
+  border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  margin-bottom: 12px; background: var(--bg);
+}
+.qa-ans {
+  display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border);
+}
+.qa-ans.open { display: block; }
+/* Flashcards */
+.fc-stage { perspective: 1000px; max-width: 620px; margin: 14px auto; }
+.fc-card {
+  position: relative; width: 100%; min-height: 190px; cursor: pointer;
+  transform-style: preserve-3d; transition: transform .45s;
+}
+.fc-card.flipped { transform: rotateY(180deg); }
+.fc-face {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  border-radius: 14px; padding: 22px; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; text-align: center;
+  border: 2px solid var(--primary); background: var(--surface);
+}
+.fc-back { transform: rotateY(180deg); background: var(--surface-2); border-color: var(--accent); }
+.fc-controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+/* Quiz */
+.quiz-q { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; background: var(--bg); }
+.quiz-opt {
+  display: block; width: 100%; text-align: left; padding: 9px 12px; margin: 6px 0;
+  border-radius: 9px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); cursor: pointer; font-size: 13.5px;
+}
+.quiz-opt:hover { border-color: var(--primary); }
+.quiz-opt.correct { background: var(--success-soft); border-color: var(--success); color: var(--success); font-weight: 700; }
+.quiz-opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); font-weight: 700; }
+.quiz-exp { display: none; margin-top: 8px; font-size: 13px; padding: 10px; border-radius: 8px; background: var(--surface-2); }
+.quiz-exp.show { display: block; }
+.hidden-by-search { display: none !important; }
+@media (max-width: 860px) {
+  .sidebar {
+    position: fixed; left: 0; top: 60px; z-index: 85;
+    transform: translateX(-105%); box-shadow: var(--shadow);
+  }
+  .sidebar.open { transform: translateX(0); }
+}
+</style>
+</head>
+<body data-page-key="u6_pyq">
+<header class="topbar">
+  <button type="button" class="menu-btn" id="menuToggle" aria-label="Toggle menu">&#9776;</button>
+  <div class="brand">AIMLCZG512 DRL<small>Module 06 • 42 Verified Questions</small></div>
+  <div class="search-wrap"><input type="search" id="liveSearch" placeholder="Search concepts, formulas, PYQs..."></div>
+  <div class="progress-pill"><span>Progress</span><div class="pbar-mini"><span id="progressBar"></span></div><span id="progressLabel">0%</span></div>
+  <button type="button" class="theme-btn" id="themeToggle">Dark Mode</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <h4>On This Page</h4>
+    <a class="nav-link" href="#bank"><span>Filterable PYQ & Practice Bank</span><span class="dot"></span></a>
+  </aside>
+  <main class="main">
+    <section class="hero">
+      <div class="badge">Module 06 • 42 Verified Questions</div>
+      <h1>Complete PYQ &amp; Official Practice Bank</h1>
+      <p>All 4 BITS Pilani PYQ papers (EC-2 & EC-3 Sets 1–2) + all 25 worked EC-2 Sample Questions with toggleable step-by-step model answers.</p>
+    </section>
+    
+<section class="section-card" id="bank">
+  <div class="sec-head">
+    <h2>Complete Filterable PYQ &amp; Practice Bank (42 Questions Total)</h2>
+    <button type="button" class="done-btn" data-sec="bank">Mark Done</button>
+  </div>
+  
+<p>Every single question from <strong>all 4 BITS Pilani exam papers</strong> (EC-2 Set 1 &amp; 2, EC-3 Set 1 &amp; 2) and <strong>all 25 official EC-2 Sample Questions</strong>, strictly tagged so you always know what is an <span class="tag tag-pyq">ACTUAL PYQ</span> vs <span class="tag tag-practice">PRACTICE</span>.</p>
+<div class="controls" style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);">
+  <label class="ctrl">Filter by Unit:<select id="fUnit">
+    <option value="ALL">All Units (42 items)</option>
+    <option value="U1">Unit 1 — Intro to RL</option>
+    <option value="U2">Unit 2 — Multi-Armed Bandits</option>
+    <option value="U3">Unit 3 — Finite MDPs</option>
+    <option value="U4">Unit 4 — Dynamic Programming</option>
+    <option value="U5">Unit 5 — Monte Carlo Methods</option>
+    <option value="COMP">Comprehensive Preview (EC3 Post-Mid)</option>
+  </select></label>
+  <label class="ctrl">Filter by Type:<select id="fKind">
+    <option value="ALL">All Types</option>
+    <option value="PYQ">ACTUAL PYQ Only</option>
+    <option value="PRACTICE">Official PRACTICE Only</option>
+  </select></label>
+  <span id="masterCount" class="tag tag-ok" style="font-size:13px;padding:6px 12px;">Mastered: 0 / 42</span>
+</div>
+<div id="pyqContainer"><div class="pyq-entry" data-unit="U2" data-kind="PYQ">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ • EC2 Set 1 Q1 (6M)</span> <strong>Food-Delivery App (R1, R2, R3) — Incremental, UCB &amp; &epsilon;-Greedy</strong></div>
+  <div><p>History over 7 sessions: (1:R1,1), (2:R2,0), (3:R3,1), (4:R1,1), (5:R2,1), (6:R3,0), (7:R2,1). (a) Incremental Q(R1), Q(R2), Q(R3). [2M] (b) UCB c=2 at session 8. [2M] (c) &epsilon;-greedy (&epsilon;=0.3) probabilities at session 8. [2M]</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_ec2s1_q1">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_ec2s1_q1"><p><strong>(a)</strong> Q(R1): 0&rarr;1&rarr;<strong>1.0</strong> (N=2). Q(R2): 0&rarr;0&rarr;0.5&rarr;<strong>0.667</strong> (N=3). Q(R3): 0&rarr;1&rarr;<strong>0.5</strong> (N=2).<br><strong>(b)</strong> At t=8 (ln 8 &approx; 2.0794): UCB(R1)=1.0+2&radic;(2.0794/2)=<strong>3.039</strong>; UCB(R2)=0.667+2&radic;(2.0794/3)=<strong>2.332</strong>; UCB(R3)=0.5+2&radic;(2.0794/2)=<strong>2.539</strong> &rArr; Select <strong>R1</strong>.<br><strong>(c)</strong> Greedy=R1. P(R1)=0.7+0.3/3=<strong>0.80</strong>, P(R2)=<strong>0.10</strong>, P(R3)=<strong>0.10</strong>.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="ec2s1_q1" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U3" data-kind="PYQ">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ • EC2 Set 1 Q2 (6M)</span> <strong>Hospital Triage Agent MDP &amp; Bellman Optimality (&gamma;=0.9)</strong></div>
+  <div><p>Admit immediately: recover (0.8, +10) or deteriorate (0.2, &minus;5). Observe 30 min: discharge (0.6, +3) or still admit (0.4, +2, same admission transition). (a) Formal MDP &amp; diagram. [2M] (b) Bellman optimality V*(s) (&gamma;=0.9). [2M] (c) Impact if deterioration changes &minus;5&rarr;0. [2M]</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_ec2s1_q2">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_ec2s1_q2"><p><strong>(a)</strong> Non-terminal S={S<sub>0</sub> (Triage), S<sub>A</sub> (Admit)}; Terminal={Recovered, Deteriorated, Discharged}.<br><strong>(b)</strong> V*(S<sub>A</sub>)=0.8(10)+0.2(&minus;5)=<strong>7.0</strong>. Q*(S<sub>0</sub>,Admit)=<strong>7.0</strong>; Q*(S<sub>0</sub>,Observe)=0.6(3)+0.4(2+0.9&times;7.0)=1.8+3.32=<strong>5.12</strong>. V*(S<sub>0</sub>)=<strong>7.0</strong> (Admit).<br><strong>(c)</strong> With 0 penalty: V*(S<sub>A</sub>)=8.0, Q*(Observe)=5.48. Gap widens from 1.88 to 2.52 in favor of immediate admission.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="ec2s1_q2" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U4" data-kind="PYQ">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ • EC2 Set 1 Q3 (6M)</span> <strong>Recycling Robot (H, M, L) — 1-Iteration Synchronous VI (&gamma;=0.9)</strong></div>
+  <div><p>H Search: 0.7&rarr;H(+3), 0.3&rarr;M(&minus;2); H Wait: 1&rarr;H(+1). M Search: 0.4&rarr;H(+2), 0.6&rarr;L(&minus;2); M Wait: 1&rarr;M(0). L Search: 0.3&rarr;H(+4), 0.7&rarr;L(&minus;3); L Wait: 1&rarr;L(&minus;1). (a) 1 sync VI sweep from V<sub>0</sub>=0. [4M] (b) Optimal policy after iter 1 + effect of &gamma;=0.1. [2M]</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_ec2s1_q3">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_ec2s1_q3"><p><strong>(a)</strong> Since V<sub>0</sub>=0: V<sub>1</sub>(H)=max(1.5, 1.0)=<strong>1.5</strong> (Search); V<sub>1</sub>(M)=max(&minus;0.4, 0.0)=<strong>0.0</strong> (Wait); V<sub>1</sub>(L)=max(&minus;0.9, &minus;1.0)=<strong>&minus;0.9</strong> (Search).<br><strong>(b)</strong> &pi;<sub>1</sub>=(Search, Wait, Search). At iter 1 alone V<sub>1</sub> is unchanged by &gamma;, but over further iterations &gamma;=0.1 heavily discounts future High-battery gains, making the robot myopic.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="ec2s1_q3" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U5" data-kind="PYQ">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ • EC2 Set 1 Q4 (6M)</span> <strong>Self-Driving Car — First-Visit &amp; Every-Visit MC (&gamma;=0.8)</strong></div>
+  <div><p>E1: S1,A1,&minus;10, S2,A2,&minus;20, S1,A3,&minus;30, T. E2: S1,A2,&minus;15, S2,A1,&minus;25, T. E3: S1,A3,&minus;5, S2,A2,&minus;10, S1,A1,&minus;20, S2,A3,&minus;30, T. (a) First-Visit MC [2M] (b) Every-Visit MC [2M] (c) Why DP is unsuitable (&le;2 sentences). [2M]</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_ec2s1_q4">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_ec2s1_q4"><p><strong>Returns (&gamma;=0.8):</strong> E1: (&minus;45.2, &minus;44, &minus;30); E2: (&minus;35, &minus;25); E3: (&minus;41.16, &minus;45.2, &minus;44, &minus;30).<br><strong>(a) First-Visit:</strong> V(S1)=(&minus;45.2&minus;35&minus;41.16)/3=<strong>&minus;40.453</strong>; V(S2)=(&minus;44&minus;25&minus;45.2)/3=<strong>&minus;38.067</strong>.<br><strong>(b) Every-Visit:</strong> V(S1)=(&minus;45.2&minus;30&minus;35&minus;41.16&minus;44)/5=<strong>&minus;39.072</strong>; V(S2)=(&minus;44&minus;25&minus;45.2&minus;30)/4=<strong>&minus;36.05</strong>.<br><strong>(c)</strong> DP requires exact transition probabilities p(s',r|s,a), which are unknown in stochastic real-world driving; MC learns model-free from episodes.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="ec2s1_q4" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U3" data-kind="PYQ">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ • EC2 Set 1 Q5 (6M)</span> <strong>Returns G<sub>0</sub>..G<sub>6</sub>, Drone on Ship (MAB vs MDP), PI vs VI</strong></div>
+  <div><p>(a) &gamma;=0.8, T=6: R=[3,&minus;1,5,2,4,1]. Compute G<sub>0</sub>..G<sub>6</sub>. [2M] (b) Drone landing on moving ship: MAB or MDP? [2M] (c) Compare PI &amp; VI on convergence speed &amp; cost/iter. [2M]</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_ec2s1_q5">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_ec2s1_q5"><p><strong>(a)</strong> G<sub>6</sub>=0, G<sub>5</sub>=1, G<sub>4</sub>=4.8, G<sub>3</sub>=5.84, G<sub>2</sub>=9.672, G<sub>1</sub>=6.7376, G<sub>0</sub>=<strong>8.3901</strong>.<br><strong>(b)</strong> Not MAB—actions change drone/ship relative state with delayed landing reward &rArr; use model-free <strong>MDP</strong>.<br><strong>(c)</strong> PI converges in fewer outer iterations (full eval leaps), while VI has lower cost per iteration (1 sweep instead of full policy evaluation).</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="ec2s1_q5" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U2" data-kind="PYQ">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ • EC2 Set 2 Q1 (6M)</span> <strong>E-Learning Strategies (V, Q, T) — Incremental, &epsilon;-Greedy &amp; Drift</strong></div>
+  <div><p>8 steps: (1:V,1),(2:Q,0),(3:T,1),(4:V,1),(5:Q,1),(6:T,1),(7:V,0),(8:Q,1). (a) Incremental Q(V), Q(Q), Q(T). [2M] (b) &epsilon;=0.2 probs at step 9 + classify steps 1, 2, 5. [2M] (c) Weekly preference drift rule. [2M]</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_ec2s2_q1">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_ec2s2_q1"><p><strong>(a)</strong> Q(V)=2/3=<strong>0.667</strong>, Q(Q)=2/3=<strong>0.667</strong>, Q(T)=<strong>1.0</strong>.<br><strong>(b)</strong> P(T)=0.8+0.2/3=<strong>0.867</strong>, P(V)=P(Q)=<strong>0.067</strong>. Step 1: possibly random (all 0 tie); Step 2: definitely random (V led at 1); Step 5: definitely random (V,T led at 1).<br><strong>(c)</strong> Sample-average decays 1/n&rarr;0; use constant step-size Q&larr;Q+&alpha;(R&minus;Q).</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="ec2s2_q1" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U4" data-kind="PYQ">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ • EC2 Set 2 Q2 (6M)</span> <strong>Two-State Machine (G, W) — Iterative Policy Evaluation (&gamma;=0.9)</strong></div>
+  <div><p>G: r=3, P(G|G)=0.8, P(W|G)=0.2; W: r=1, P(G|W)=0.5, P(W|W)=0.5; &gamma;=0.9, V<sub>0</sub>=0. (a) Bellman equations [2M] (b) V<sub>1</sub> [2M] (c) V<sub>2</sub> [2M].</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_ec2s2_q2">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_ec2s2_q2"><p><strong>(a)</strong> V<sub>k+1</sub>(G)=3+0.9(0.8V<sub>k</sub>(G)+0.2V<sub>k</sub>(W)); V<sub>k+1</sub>(W)=1+0.9(0.5V<sub>k</sub>(G)+0.5V<sub>k</sub>(W)).<br><strong>(b)</strong> V<sub>1</sub>(G)=<strong>3.0</strong>, V<sub>1</sub>(W)=<strong>1.0</strong>.<br><strong>(c)</strong> V<sub>2</sub>(G)=3+0.9(2.6)=<strong>5.34</strong>; V<sub>2</sub>(W)=1+0.9(2.0)=<strong>2.80</strong>.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="ec2s2_q2" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U4" data-kind="PYQ">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ • EC2 Set 2 Q3 (6M)</span> <strong>2-State MDP {S1, S2} — 1 Round of Policy Iteration (&gamma;=0.8)</strong></div>
+  <div><p>Start &pi;<sub>0</sub>(S1)=A1, &pi;<sub>0</sub>(S2)=A1, V<sub>0</sub>=0, &gamma;=0.8. (a) 1 round PE + 1 round PI. [4M] (b) When PI converges faster than VI + 1 scenario. [2M]</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_ec2s2_q3">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_ec2s2_q3"><p><strong>(a)</strong> PE: V<sub>1</sub>(S1)=0.5(4)+0.5(2)=<strong>3.0</strong>; V<sub>1</sub>(S2)=0.4(3)+0.6(1)=<strong>1.8</strong>.<br>PI: Q(S1,A1)=4.92 vs Q(S1,A2)=<strong>7.44</strong> &rArr; A2; Q(S2,A1)=3.624 vs Q(S2,A2)=<strong>6.804</strong> &rArr; A2. Improved &pi;<sub>1</sub>=(A2, A2).<br><strong>(b)</strong> PI converges faster when &gamma; is close to 1 and state space is small/moderate (e.g., 5-state inventory/grid control), since exact evaluation avoids slow &gamma;<sup>k</sup> value creep.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="ec2s2_q3" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U5" data-kind="PYQ">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ • EC2 Set 2 Q4 (6M)</span> <strong>News Recommendation — First-Visit MC &amp; &epsilon;-Soft Update (&gamma;=0.9)</strong></div>
+  <div><p>E1: T(+4)&rarr;R(+6)&rarr;T(+2)&rarr;R(+8)&rarr;T; E2: R(+3)&rarr;T(+5)&rarr;T(+4)&rarr;T; E3: T(+7)&rarr;R(+2)&rarr;R(+5)&rarr;T. (a) First-Visit V(T), V(R). [2M] (b) &epsilon;-soft (&epsilon;=0.2) update. [2M] (c) 2 limitations vs DP. [2M]</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_ec2s2_q4">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_ec2s2_q4"><p><strong>(a)</strong> V(T)=(16.852+8.6+12.85)/3=<strong>12.767</strong>; V(R)=(14.28+10.74+6.5)/3=<strong>10.507</strong>.<br><strong>(b)</strong> T wins &rArr; &pi;'(T)=0.8+0.2/2=<strong>0.90</strong>, &pi;'(R)=<strong>0.10</strong>.<br><strong>(c)</strong> Requires episodic termination + high variance requiring many sampled episodes.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="ec2s2_q4" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U3" data-kind="PYQ">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ • EC2 Set 2 Q5 (6M)</span> <strong>Clinical Trial (MAB vs MDP), Infinite Return G<sub>1</sub>/G<sub>0</sub>, Q<sub>&pi;</sub> Recursion</strong></div>
+  <div><p>(a) Clinical trial with independent patients: MAB or MDP? [2M] (b) &gamma;=0.7, R<sub>1</sub>=4, R<sub>2</sub>=R<sub>3</sub>=&hellip;=3: compute G<sub>1</sub>, G<sub>0</sub>. [2M] (c) Recursive Q<sub>&pi;</sub>(s,a) &amp; role of recursion. [2M]</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_ec2s2_q5">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_ec2s2_q5"><p><strong>(a)</strong> MAB: independent patients (no state transition) + immediate outcome only.<br><strong>(b)</strong> G<sub>1</sub>=3/(1&minus;0.7)=<strong>10</strong>; G<sub>0</sub>=4+0.7(10)=<strong>11</strong>.<br><strong>(c)</strong> Q<sub>&pi;</sub>(s,a)=&Sigma;p(s',r|s,a)[r+&gamma;&Sigma;&pi;(a'|s')Q<sub>&pi;</sub>(s',a')]; enables bootstrapping without infinite rollouts.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="ec2s2_q5" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U2" data-kind="PYQ">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ • EC3 Set 1 Q1 (8M)</span> <strong>Clinical Trial UCB, Critical c*, Constant-&alpha; &amp; Contextual Bandit</strong></div>
+  <div><p>t=13: T1(N=4,Q=0.6), T2(N=6,Q=0.5), T3(N=2,Q=0.3). (a) Stationarity risk. (b) UCB c=1 &amp; critical c* for T1=T3. (c) T3 gives R=1: sample-avg vs &alpha;=0.4. (d) Patient features &rarr; contextual bandit.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_ec3s1_q1">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_ec3s1_q1"><p><strong>(b)</strong> UCB: T1=1.401, T2=1.154, T3=<strong>1.432</strong> (pick T3). c* = (0.6&minus;0.3)/(1.1325&minus;0.8008) &approx; <strong>0.904</strong> (above c*: T3; below: T1).<br><strong>(c)</strong> Sample-avg: 0.3+0.7/3=<strong>0.533</strong>; Constant &alpha;=0.4: 0.3+0.4(0.7)=<strong>0.58</strong> (better for shifting demographics).<br><strong>(d)</strong> Age/pain/history = context; must learn Q(x,a) instead of single Q(a).</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="ec3s1_q1" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U4" data-kind="PYQ">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ • EC3 Set 1 Q2 (8M)</span> <strong>Server Cluster (H, M, L) — In-Place Async VI (&gamma;=0.9 &amp; 0.2)</strong></div>
+  <div><p>Initial V(L)=0, V(M)=4, V(H)=8, &gamma;=0.9. (a) Bellman optimality backup. (b) 1 in-place async VI sweep in order H&rarr;M&rarr;L. (c) Recompute M at &gamma;=0.2. (d) Why VI needs more sweeps than PI.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_ec3s1_q2">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_ec3s1_q2"><p><strong>(b)</strong> H: max(11.12, 6.2)=<strong>11.12</strong> (Cl). M (uses H=11.12!): max(5.16, 1+0.9&times;11.12=11.008)=<strong>11.008</strong> (Do). L (uses M=11.008!): max(&minus;3, 1+0.9&times;11.008)=<strong>10.9072</strong> (Do).<br><strong>(c)</strong> At &gamma;=0.2 (orig V): Q(M,Cl)=<strong>3.48</strong> vs Q(M,Do)=<strong>2.60</strong> &rArr; flips to Cl!</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="ec3s1_q2" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U5" data-kind="PYQ">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ • EC3 Set 1 Q3(a,b) (4M)</span> <strong>Adaptive Platform — Off-Policy MC Importance Sampling (&gamma;=0.9)</strong></div>
+  <div><p>E1:&lt;s1,a1,2,s2,a1,5,st&gt;, E2:&lt;s1,a2,1,st&gt;; &pi;=(0.7,0.3) at s1, (0.6,0.4) at s2; b=(0.5,0.5) at s1, (0.4,0.6) at s2. Compute OIS &amp; WIS.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_ec3s1_q3">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_ec3s1_q3"><p>E1: G=6.5, &rho;=(0.7/0.5)(0.6/0.4)=<strong>2.10</strong>, &rho;G=13.65. E2: G=1.0, &rho;=0.3/0.5=<strong>0.60</strong>, &rho;G=0.60.<br><strong>OIS</strong>=(13.65+0.60)/2=<strong>7.125</strong>; <strong>WIS</strong>=14.25/2.70=<strong>5.278</strong>. OIS has higher variance.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="ec3s1_q3" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U2" data-kind="PYQ">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ • EC3 Set 2 Q1 (8M)</span> <strong>Ad-Tech Creatives (St, Vd, Cr) — Incremental, &epsilon;-Greedy &amp; Return G<sub>0</sub></strong></div>
+  <div><p>8 rounds: (1:St,1),(2:Vd,0),(3:Cr,1),(4:St,0),(5:Vd,1),(6:Cr,1),(7:St,1),(8:Vd,0). (a) Incremental Q. (b) Classify steps 4, 6, 8. (c) Drift rule. (d) 4 auctions [1,1,0,1]: G<sub>0</sub> at &gamma;=0.8 vs 0.5.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_ec3s2_q1">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_ec3s2_q1"><p><strong>(a)</strong> Q(St)=2/3=<strong>0.667</strong>, Q(Vd)=1/3=<strong>0.333</strong>, Q(Cr)=<strong>1.0</strong>.<br><strong>(b)</strong> Before step 4: Q=(1,0,1), picked St &rarr; <strong>possibly greedy</strong>. Before step 6: Q=(0.5,0.5,1), picked Cr &rarr; <strong>possibly greedy</strong>. Before step 8: Q=(0.667,0.5,1), picked Vd &rarr; <strong>definitely random</strong>!<br><strong>(d)</strong> &gamma;=0.8: 1+0.8+0+0.512=<strong>2.312</strong>; &gamma;=0.5: 1+0.5+0+0.125=<strong>1.625</strong>.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="ec3s2_q1" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U4" data-kind="PYQ">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ • EC3 Set 2 Q2 (8M)</span> <strong>Smart Thermostat (H, Wr, C) — Policy Evaluation &amp; Improvement (&gamma;=0.9)</strong></div>
+  <div><p>&pi;<sub>0</sub>=(Ht, Ht, Id), V=(C:0, Wr:4, H:8), &gamma;=0.9. (a) Compare PI vs VI. (b) 1 PE sweep + 1 PI sweep. (c) When PI converges in fewer iterations.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_ec3s2_q2">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_ec3s2_q2"><p><strong>(b)(i) 1-Sweep PE under &pi;<sub>0</sub>:</strong><br>V(H)=6+0.9(0.6&times;8+0.4&times;4)=6+5.76=<strong>11.76</strong>; V(Wr)=2+0.9(0.7&times;8+0.3&times;4)=2+6.12=<strong>8.12</strong>; V(C)=&minus;1+0.9(0)=<strong>&minus;1.0</strong>.<br><strong>(b)(ii) Policy Improvement using V=(&minus;1, 8.12, 11.76):</strong><br>&bull; H: Q(H,Ht)=6+0.9(0.6&times;11.76+0.4&times;8.12)=<strong>15.274</strong> vs Q(H,Id)=0+0.9(8.12)=7.308 &rarr; <strong>Ht</strong> (unchanged).<br>&bull; Wr: Q(Wr,Ht)=2+0.9(0.7&times;11.76+0.3&times;8.12)=<strong>11.601</strong> vs Q(Wr,Id)=0.9(&minus;1)=&minus;0.9 &rarr; <strong>Ht</strong> (unchanged).<br>&bull; C: Q(C,Ht)=&minus;2+0.9(8.12)=<strong>5.308</strong> vs Q(C,Id)=&minus;1+0.9(&minus;1)=&minus;1.9 &rarr; <strong>Ht</strong> (<strong>CHANGED at Cold!</strong>).</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="ec3s2_q2" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U5" data-kind="PYQ">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ • EC3 Set 2 Q3(a,b) (4M)</span> <strong>Navigation Agent — Zero-Weight Episode in Off-Policy IS (&gamma;=0.8)</strong></div>
+  <div><p>&pi;(a1|s1)=1, &pi;(a2|s1)=0, &pi;(a2|s2)=0.6; b=0.5 everywhere. E1:&lt;s1,a1,4,s2,a2,3,st&gt;, E2:&lt;s1,a2,2,st&gt;. Identify zero-weight episode + OIS vs WIS.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_ec3s2_q3">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_ec3s2_q3"><p><strong>(a)</strong> E2 takes a<sub>2</sub> at s<sub>1</sub> where &pi;(a<sub>2</sub>|s<sub>1</sub>)=0 &rArr; &rho;<sub>2</sub>=<strong>0</strong>.<br><strong>(b)</strong> E1: G=6.4, &rho;=(1/0.5)(0.6/0.5)=<strong>2.4</strong>, &rho;G=15.36. <strong>OIS</strong>=15.36/2=<strong>7.68</strong>; <strong>WIS</strong>=15.36/2.4=<strong>6.40</strong>.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="ec3s2_q3" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="COMP" data-kind="PYQ">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ • EC3 Sets 1 &amp; 2 (Post-Mid-Term Comprehensive Preview)</span> <strong>TD(0), SARSA/Q-Learning/Expected SARSA, Semi-Gradient TD, DQN, Actor-Critic, MCTS, DAgger</strong></div>
+  <div><p>Note: EC3 Q3(c,d), Q4, and Q5 test Units 6+ (TD Learning, Function Approximation, DQN, Policy Gradients, MCTS, Imitation Learning), which are <strong>outside the 5-Unit Mid-Term (EC-2) syllabus</strong>. Click to view quick reference formulas for Comprehensive prep.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_ec3_comp">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_ec3_comp"><p><strong>EC3 Set 1 Q3(c):</strong> TD(0) V(S1) = 5 + 0.3(3 + 0.9&times;4 &minus; 5) = 5 + 0.48 = <strong>5.48</strong>.<br><strong>EC3 Set 1 Q3(d):</strong> Q-learning = 2+0.5(3+0.9&times;4&minus;2)=<strong>4.30</strong>; SARSA (took a<sub>2</sub>) = 2+0.5(3+0.9&times;1&minus;2)=<strong>2.95</strong>; Expected SARSA (&epsilon;=0.2: 0.9&times;4+0.1&times;1=3.7) = 2+0.5(3+0.9&times;3.7&minus;2)=<strong>4.165</strong>.<br><strong>EC3 Set 2 Q5(a):</strong> MCTS backprop +8 along Root(20,100)&rarr;A(8,32)&rarr;B(4,12) gives Root(21,108), A(9,40), B(5,20) &rArr; new avg(B)=20/5=<strong>4.0</strong>.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="ec3_comp" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U1" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q1</span> <strong>Choosing an Exercise (Review vs Challenge)</strong></div>
+  <div><p>Review: P(corr)=0.90, P(pass)=0.55; Challenge: P(corr)=0.50, P(pass)=0.75. +2 correct, +10 pass. Find immediate, total, and break-even bonus B.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s01">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s01"><p>Immediate: Review 1.8 &gt; Challenge 1.0. Total: Challenge 1.0+7.5=<strong>8.5</strong> &gt; Review 1.8+5.5=<strong>7.3</strong>. Break-even: 1+0.75B &ge; 1.8+0.55B &rArr; <strong>B &ge; 4</strong>.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s01" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U1" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q2</span> <strong>Dispatch Policy (Direct vs Bypass)</strong></div>
+  <div><p>Direct: 0.6 on-time (+6/&minus;4). Bypass: 0.9 on-time, toll 1 (+5/&minus;5). Policy: 70% Direct, 30% Bypass. Find q(D), q(B), v<sub>&pi;</sub>(S), 50-trip gain, tie cost c.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s02">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s02"><p>q(D)=<strong>2</strong>, q(B)=<strong>4</strong>, v<sub>&pi;</sub>(S)=0.7(2)+0.3(4)=<strong>2.6</strong>. 50-trip gain=50(1.4)=<strong>70</strong>. Tie at 5&minus;c=2 &rArr; <strong>c=3</strong>.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s02" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U1" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q3</span> <strong>Support Bot Repeat Closures (Reward Hacking)</strong></div>
+  <div><p>100 cases. Quick: (60,30,10) closures. Investigate (cost 0.2/case): (90,10,0). Compute +1/closure, redesign for 1st-time resolution, and reopening penalty p.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s03">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s03"><p>(a) Quick=150 vs Inv=90. (b) First-time only: Quick=60 vs Inv=70 (+10). (c) 90&minus;10p &gt; 150&minus;50p &rArr; <strong>p &gt; 1.5</strong>.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s03" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U2" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q4</span> <strong>Ten-Armed Testbed: Optimal % vs Average Reward</strong></div>
+  <div><p>Means A=1.2, B=1.1, others=0. Over 100 pulls: X=(60,10,30), Y=(40,55,5). Find optimal %, avg reward, cumulative regret.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s04">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s04"><p>Optimal %: X=60%, Y=40%. Avg reward: X=<strong>0.83</strong>, Y=<strong>1.085</strong>. Regret vs 120: L<sub>X</sub>=37, L<sub>Y</sub>=<strong>11.5</strong> (Y avoids expensive 1.2 mistakes).</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s04" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U2" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q5</span> <strong>Reconstructing an Exploration Decision (Bayes + Ties)</strong></div>
+  <div><p>3 servers: (A,6),(B,4),(A,2),(C,3),(A,7); &epsilon;=0.15. Find Q, next probs, P(Explore | A selected), then update after (A,1).</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s05">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s05"><p>After 5: Q=(5,4,3). P(A)=0.90, P(B)=P(C)=0.05. P(E|A)=0.05/0.90=<strong>1/18 &approx; 5.56%</strong>. After (A,1): Q<sub>A</sub>=4 (ties B!) &rArr; P(A)=P(B)=<strong>0.475</strong>, P(C)=0.05.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s05" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U2" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q6</span> <strong>How Many Observations After a Non-Stationary Drop (8 &rarr; 2)?</strong></div>
+  <div><p>Earned 8 on first 4 uses, then 2 forever. Compare sample mean vs constant &alpha;=0.5 for k=1..3 and find first k within 0.5 of 2.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s06">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s06"><p>Sample mean: 2 + 24/(4+k) &le; 2.5 &rArr; <strong>k &ge; 44</strong>. Constant &alpha;=0.5: 2 + 6(0.5)<sup>k</sup> &le; 2.5 &rArr; 2<sup>k</sup> &ge; 12 &rArr; <strong>k = 4</strong>.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s06" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U2" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q7</span> <strong>Can Optimistic Estimates Delay a Good Decision?</strong></div>
+  <div><p>Rewards (A=4, B=6, C=2), Q<sub>1</sub>=10, &alpha;=0.5, alphabetical ties. Trace 6 pulls, compare vs Q<sub>1</sub>=0, prove C is never picked again.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s07">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s07"><p>Pulls: A,B,C,B,A,B &rarr; reward <strong>28</strong> (loss 8) vs Q<sub>1</sub>=0 reward <strong>24</strong> (loss 12). After t=6, Q<sub>B</sub>=6+0.5(1/2)<sup>k</sup> &gt; 6 = Q<sub>C</sub> forever &rArr; C is never re-sampled.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s07" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U2" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q8</span> <strong>When Does UCB Switch Servers? (t=21 &rarr; 22)</strong></div>
+  <div><p>Counts (12,6,2), Q=(4.8,4.6,4.2), t=21. (a) UCB c=1. (b) Critical c* for C. (c) C earns 3; recompute at t=22.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s08">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s08"><p>(a) UCB=(5.304, 5.312, <strong>5.434</strong>) &rarr; C. (b) <strong>c* &approx; 0.8218</strong>. (c) Q<sub>C</sub>=3.8 (N=3), ln 22&approx;3.091 &rArr; U=(5.308, <strong>5.318</strong>, 4.815) &rarr; B wins.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s08" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U2" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q9</span> <strong>Contextual Bandit Portal (Noisy Classifier Threshold)</strong></div>
+  <div><p>New 60% (Video 0.8, Text 0.4), Returning 40% (Video 0.3, Text 0.9). Classifier error e. Find fixed, perfect, e=0.2, and threshold e.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s09">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s09"><p>Fixed=<strong>60</strong>/100; Perfect=<strong>84</strong>/100; e=0.2 &rArr; <strong>74.4</strong>/100. Beats fixed when 0.84(1&minus;e)+0.36e &gt; 0.60 &rArr; <strong>e &lt; 0.5</strong>.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s09" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U3" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q10</span> <strong>Is Printer Queue Length a Sufficient Markov State?</strong></div>
+  <div><p>W=2 waiting, 1 in service with 1 min (h<sub>1</sub>) or 5 min (h<sub>2</sub>) left; R=&minus;W'. Test Markov property, pooled mean (70/30 vs 20/80).</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s10">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s10"><p>P(W'=1|h<sub>1</sub>)=1 (R=&minus;1) vs P(W'=1|h<sub>2</sub>)=0 (R=&minus;2) &rArr; fails Markov! Pooled 70/30 = &minus;1.3; 20/80 = &minus;1.8 (error 0.5). Sufficient state: (W, remaining service time).</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s10" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U3" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q11</span> <strong>Five-Day Launch with Delayed Bonus (2, &minus;1, 0, 4, 8)</strong></div>
+  <div><p>Alternative pays 4 immediately. (a) Backward returns at &gamma;=0.5. (b) Compare &gamma;=0.5 vs 1. (c) Replace 8 by B: minimum B to tie/beat 4.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s11">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s11"><p>(a) G<sub>4</sub>=8, G<sub>3</sub>=8, G<sub>2</sub>=4, G<sub>1</sub>=1, G<sub>0</sub>=<strong>2.5</strong>. (b) &gamma;=0.5: immediate 4 wins; &gamma;=1: campaign 13 wins. (c) 2 + B/16 &ge; 4 &rArr; <strong>B &ge; 32</strong>.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s11" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U3" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q12</span> <strong>Continuing Service Observed for 3 Hours (Log Cutoff Trap)</strong></div>
+  <div><p>Earns 3/hr forever, &gamma;=0.9. (a) Continuing value v. (b) 3-hour return &amp; omitted tail. (c) Min n for tail &le; 10%.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s12">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s12"><p>(a) v=3/0.1=<strong>30</strong>. (b) G<sup>(3)</sup>=<strong>8.13</strong>; omitted tail=0.9<sup>3</sup>(30)=<strong>21.87</strong>. (c) 0.9<sup>n</sup> &le; 0.1 &rArr; n &ge; 21.85 &rArr; <strong>n = 22 hours</strong>.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s12" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U3" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q13</span> <strong>Route with Failure Chance (Safe vs Risk Bellman)</strong></div>
+  <div><p>Safe:+4 ends. Risk: p to H (+2, then +6 ends), 1&minus;p fail (&minus;2). &gamma;=0.8, p=0.75, &pi;(Risk|S)=0.4. Find v<sub>&pi;</sub>(S), v<sub>*</sub>(S), Safe range.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s13">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s13"><p>v(H)=6, q(Risk)=0.75(6.8)+0.25(&minus;2)=<strong>4.6</strong>, q(Safe)=4. v<sub>&pi;</sub>=<strong>4.24</strong>, v<sub>*</sub>=<strong>4.6</strong>. Safe strictly optimal for <strong>0 &le; p &lt; 15/22</strong>.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s13" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U3" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q14</span> <strong>Cost of State Compression (Light vs Heavy Job)</strong></div>
+  <div><p>P(L)=p=0.7: L(Fast=6, Careful=4), H(Fast=&minus;4, Careful=8). Low-cost sensor merges L &amp; H. Find loss, switching p, sensor value at cost 1.2.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s14">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s14"><p>Full=<strong>6.6</strong>; Merged Careful=<strong>5.2</strong> (loss 1.4; randomization V(u)=5.2&minus;2.2u cannot beat 5.2). Switch at <strong>p=6/7</strong>. Perfect sensor (cost 1.2) nets 5.4 &gt; 5.2 (+0.2 gain!).</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s14" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U4" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q15</span> <strong>Accuracy of Two Policy-Evaluation Sweeps (A, B)</strong></div>
+  <div><p>A: Stop(0.5,+2), Move(0.5,0&rarr;B); B: Return(1,+3&rarr;A); &gamma;=0.8, V<sub>0</sub>=0. Compute 2 sync sweeps, 1 in-place sweep, exact error.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s15">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s15"><p>Sync: k=1 (1, 3), k=2 (<strong>2.2, 3.8</strong>). In-place (A then B): (1, <strong>3.8</strong>). Exact: A=55/17&approx;3.235, B=95/17&approx;5.588; max error at B = <strong>1.7882</strong>.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s15" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U4" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q16</span> <strong>Why One Policy Improvement Can Be Insufficient</strong></div>
+  <div><p>A: Stop(+3), Move(+1&rarr;B); B: Stop(+4), Return(0&rarr;A); &gamma;=0.9, start &pi;<sub>0</sub>=(Stop, Stop). Run exact PI to optimality.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s16">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s16"><p>&pi;<sub>0</sub>: v=(3,4) &rarr; &pi;<sub>1</sub>=(Move, Stop). Re-eval: v<sub>1</sub>=(4.6, 4) &rarr; now Return at B gives 4.14 &gt; 4 &rarr; &pi;<sub>2</sub>=(Move, Return). Exact cycle: v<sub>2</sub>=(<strong>100/19, 90/19</strong>), stable &amp; optimal!</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s16" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U4" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q17</span> <strong>Stochastic Backup in Value Iteration (Cross vs Exit)</strong></div>
+  <div><p>A: Exit(+2), Cross(0.8&rarr;B, 0.2&rarr;A, r=0); B: Exit(+5), Return(1&rarr;A); &gamma;=0.8, V<sub>0</sub>=0. Run 3 VI sweeps &amp; solve exact fixed point.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s17">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s17"><p>Sweeps: V<sub>1</sub>=(2,5), V<sub>2</sub>=(3.52,5), V<sub>3</sub>=(<strong>3.7632, 5</strong>). Exact fixed point: x=3.2+0.16x &rArr; <strong>(80/21 &approx; 3.8095, 5)</strong>; sweep 3 still underestimates A by 0.0463.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s17" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U4" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q18</span> <strong>Corridor A&rarr;B&rarr;C&rarr;T: Synchronous vs Asynchronous Sweeps</strong></div>
+  <div><p>Rewards 0, 0, 10; &gamma;=0.9; V<sub>0</sub>=0. Compare sync sweeps vs in-place B,C,B,A vs reverse C,B,A vs ignoring C forever.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s18">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s18"><p>Sync: 3 sweeps = <strong>9 backups</strong>. B,C,B,A: <strong>4 backups</strong>. Reverse C,B,A: <strong>3 backups</strong> to (8.1, 9, 10). Ignoring C forever traps values at (0,0,0) with error 10.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s18" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U4" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q19</span> <strong>Planning Schedule Under a 12,000-Unit Budget</strong></div>
+  <div><p>100 states, 4 actions, 3 nonzero successors. Compare sparse PE (300), VI (1,200), GPI (m=1 vs m=4 evals), and dense sweep (40,000).</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s19">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s19"><p>GPI m=1: 1,500/cycle &rarr; <strong>8 cycles</strong>; m=4: 2,400/cycle &rarr; <strong>5 cycles</strong>; VI: <strong>10 sweeps</strong>. Dense sweep = 40,000 (33.3&times; cost, doesn't fit!).</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s19" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U5" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q20</span> <strong>Which Return Belongs to the First Visit? (Backward Bug)</strong></div>
+  <div><p>E1: A(2)&rarr;B(0)&rarr;A(8)&rarr;T; E2: A(&minus;1)&rarr;A(6)&rarr;T; &gamma;=0.5. Compute FV, EV, and diagnose backward-scan bug.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s20">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s20"><p>E1 returns: (4, 4, 8); E2: (2, 6). <strong>FV(A)</strong>=(4+2)/2=<strong>3</strong>; <strong>EV(A)</strong>=(4+8+2+6)/4=<strong>5</strong>. Buggy reverse scan keeps last A &rArr; (8+6)/2=<strong>7</strong>.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s20" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U5" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q21</span> <strong>Repeated State with Different Actions (S,a) vs (S,b)</strong></div>
+  <div><p>E1: (S,a,2),(S,b,0),(S,a,8); E2: (S,b,1),(S,a,4); &gamma;=0.5. Compute FV/EV for q(S,a), q(S,b) &amp; diagnose state-only filter bug.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s21">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s21"><p>FV: q(S,a)=(4+4)/2=<strong>4</strong>, q(S,b)=(4+3)/2=<strong>3.5</strong>. EV: q(S,a)=<strong>16/3</strong>, q(S,b)=<strong>3.5</strong>. Filtering only first S drops first b in E1 and first a in E2 (error &minus;0.5 on b).</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s21" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U5" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q22</span> <strong>Does the Greedy Action Change After One Episode?</strong></div>
+  <div><p>At S: counts (2,1,2), Q=(4,3,1), &epsilon;=0.3, &gamma;=1. Episode: S(b,2)&rarr;X(d,3)&rarr;S(b,4)&rarr;T. Update first-visit Q &amp; &pi;.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s22">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s22"><p>G<sub>0</sub>=2+3+4=9 updates (S,b) (N=2): Q'<sub>b</sub>=3+(9&minus;3)/2=<strong>6</strong>. New Q=(4,6,1) &rArr; b becomes greedy! &pi;<sub>old</sub>=(0.8,0.1,0.1) &rarr; &pi;<sub>new</sub>=(<strong>0.1, 0.8, 0.1</strong>); estimated gain 5.3&minus;3.9=1.4.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s22" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U5" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q23</span> <strong>Evaluating Target Policy from Logged Behavior + Incremental WIS</strong></div>
+  <div><p>b=(0.5,0.5), &pi;=(0.75,0.25), 2-step logs: (LL,8),(LR,4),(RR,0). Find OIS, WIS, then incrementally add (RL,4).</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s23">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s23"><p>&rho;=(2.25, 0.75, 0.25), &Sigma;&rho;=3.25, &Sigma;&rho;G=21. <strong>OIS</strong>=21/3=<strong>7</strong>; <strong>WIS</strong>=21/3.25=<strong>84/13 &approx; 6.462</strong>. Add (RL,4) (&rho;=0.75, C'=4): V'=84/13+(0.75/4)(4&minus;84/13)=<strong>6</strong>. Coverage held.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s23" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U5" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q24</span> <strong>How Rare Trajectories Cause Exponential IS Variance</strong></div>
+  <div><p>Target always L, behavior 0.5 L/R, 3-step return G=6 always. Find E[Y], Var(Y), 8-episode zero-denom prob, and horizon-H variance.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s24">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s24"><p>LLL prob 1/8 (&rho;=8, Y=48): E[Y]=6, Var(Y)=288&minus;36=<strong>252</strong>. 8 episodes: Var(OIS)=<strong>31.5</strong>; P(WIS undefined)=(7/8)<sup>8</sup>&approx;<strong>0.3436</strong>. Horizon H: Var(Y)=<strong>36(2<sup>H</sup>&minus;1)</strong> (H=6 &rArr; 2,268).</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s24" style="accent-color:var(--success);"> Mark Mastered</label></div><div class="pyq-entry" data-unit="U5" data-kind="PRACTICE">
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE • Sample Q25</span> <strong>Where Should Off-Policy MC Control Stop?</strong></div>
+  <div><p>Episode A(x,1)&rarr;B(y,2)&rarr;C(z,4)&rarr;T, &gamma;=0.5, b=0.5. Prior (D,Q,Q_alt): (A,x):(1,2,1), (B,y):(2,6,5.5), (C,z):(1,2,2.5).</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_s25">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_s25"><p>(a) At C: G=4, D'=2, Q'(C,z)=<strong>3</strong> &gt; 2.5 (greedy!) &rarr; pass W=2 to B. (b) At B: G=4, D'=4, Q'(B,y)=<strong>5</strong> &lt; 5.5 (not greedy!) &rarr; <strong>STOP</strong>, A unchanged (B's update stands!). (c) If alt=4.5: W=4 passes to A, G=3, D'=5, Q'(A,x)=<strong>2.8</strong>.</p></div>
+</div>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:-4px 0 14px 4px;cursor:pointer;color:var(--muted);"><input type="checkbox" class="master-cb" data-qid="s25" style="accent-color:var(--success);"> Mark Mastered</label></div></div>
+
+</section>
+
+  </main>
+</div>
+<script>
+
+
+
+(function() {
+  const PAGE_KEY = document.body.getAttribute('data-page-key') || 'drl_page';
+  function lsGet(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch(e) { return def; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+
+  // Theme
+  const savedTheme = lsGet('drl_theme', 'light');
+  if (savedTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  const themeBtn = document.getElementById('themeToggle');
+  function syncThemeBtn() {
+    if (!themeBtn) return;
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    themeBtn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+  }
+  syncThemeBtn();
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      lsSet('drl_theme', next);
+      syncThemeBtn();
+    });
+  }
+
+  // Mobile sidebar
+  const menuBtn = document.getElementById('menuToggle');
+  const sidebar = document.getElementById('sidebar');
+  if (menuBtn && sidebar) {
+    menuBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+    sidebar.querySelectorAll('a').forEach(a => a.addEventListener('click', () => sidebar.classList.remove('open')));
+  }
+
+  // Live search
+  const searchInput = document.getElementById('liveSearch');
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      document.querySelectorAll('.section-card').forEach(sec => {
+        if (!q || sec.textContent.toLowerCase().includes(q)) sec.classList.remove('hidden-by-search');
+        else sec.classList.add('hidden-by-search');
+      });
+    });
+  }
+
+  // Progress tracking
+  const doneMap = lsGet('drl_done_' + PAGE_KEY, {});
+  function updateProgress() {
+    const secs = Array.from(document.querySelectorAll('.section-card[id]'));
+    if (!secs.length) return;
+    let count = 0;
+    secs.forEach(s => {
+      const id = s.id;
+      const isDone = !!doneMap[id];
+      if (isDone) count++;
+      const btn = s.querySelector('.done-btn');
+      if (btn) {
+        btn.classList.toggle('is-done', isDone);
+        btn.textContent = isDone ? 'Completed' : 'Mark Done';
+      }
+      const nav = document.querySelector('.nav-link[href="#' + id + '"]');
+      if (nav) nav.classList.toggle('done', isDone);
+    });
+    const pct = Math.round((count / secs.length) * 100);
+    const lbl = document.getElementById('progressLabel');
+    const bar = document.getElementById('progressBar');
+    if (lbl) lbl.textContent = pct + '%';
+    if (bar) bar.style.width = pct + '%';
+  }
+  document.querySelectorAll('.done-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-sec');
+      doneMap[id] = !doneMap[id];
+      lsSet('drl_done_' + PAGE_KEY, doneMap);
+      updateProgress();
+    });
+  });
+  updateProgress();
+
+  // Toggleable QA answers
+  document.querySelectorAll('.toggle-ans-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.getAttribute('data-target'));
+      if (!target) return;
+      const open = target.classList.toggle('open');
+      btn.textContent = open ? 'Hide Model Answer' : 'Show Model Answer';
+    });
+  });
+
+})();
+
+
+
+
+(function() {
+  const fU = document.getElementById('fUnit');
+  const fK = document.getElementById('fKind');
+  function applyFilter() {
+    const u = fU.value, k = fK.value;
+    document.querySelectorAll('.pyq-entry').forEach(el => {
+      const okU = (u === 'ALL' || el.getAttribute('data-unit') === u);
+      const okK = (k === 'ALL' || el.getAttribute('data-kind') === k);
+      el.style.display = (okU && okK) ? '' : 'none';
+    });
+  }
+  fU.addEventListener('change', applyFilter);
+  fK.addEventListener('change', applyFilter);
+
+  let mastered = {};
+  try { mastered = JSON.parse(localStorage.getItem('drl_pyq_mastered') || '{}'); } catch(e) {}
+  const cbs = Array.from(document.querySelectorAll('.master-cb'));
+  function syncCount() {
+    const c = cbs.filter(x => x.checked).length;
+    document.getElementById('masterCount').textContent = 'Mastered: ' + c + ' / ' + cbs.length;
+  }
+  cbs.forEach(cb => {
+    const id = cb.getAttribute('data-qid');
+    cb.checked = !!mastered[id];
+    cb.addEventListener('change', () => {
+      mastered[id] = cb.checked;
+      try { localStorage.setItem('drl_pyq_mastered', JSON.stringify(mastered)); } catch(e) {}
+      syncCount();
+    });
+  });
+  syncCount();
+})();
+
+</script>
+
+<div id="bundleDock" style="position:fixed;right:16px;bottom:16px;z-index:999;font-family:inherit;">
+  <div id="dockDrawer" style="display:none;position:absolute;right:0;bottom:48px;width:265px;max-height:65vh;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px;box-shadow:var(--shadow);">
+    <a href="index.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--primary);font-weight:800;font-size:12.5px;border-bottom:1px solid var(--border);margin-bottom:4px;">Home Hub (index.html)</a>
+    <a href="00_Course_Overview.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">00 • Course Overview & Roadmap</a><a href="01_Unit_1_Intro_to_RL.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">01 • Unit 1: Intro to RL</a><a href="02_Unit_2_Multi_Armed_Bandits.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">02 • Unit 2: Multi-Armed Bandits</a><a href="03_Unit_3_Finite_MDPs.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">03 • Unit 3: Finite MDPs</a><a href="04_Unit_4_Dynamic_Programming.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">04 • Unit 4: Dynamic Programming</a><a href="05_Unit_5_Monte_Carlo_Methods.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">05 • Unit 5: Monte Carlo Methods</a><a href="06_PYQ_Practice.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;background:var(--primary-soft);font-weight:700;">06 • PYQ & Practice Bank (42 Qs)</a><a href="07_Final_Revision.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">07 • Night-Before Formula Sheet</a><a href="08_Mock_Examination.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">08 • Timed 30-Mark Mock Exam</a><a href="09_Coverage_Audit.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">09 • 100% Coverage Audit</a>
+  </div>
+  <div style="display:flex;gap:6px;background:var(--surface);border:1px solid var(--border);padding:6px;border-radius:999px;box-shadow:var(--shadow);">
+    <a href="05_Unit_5_Monte_Carlo_Methods.html" style="padding:6px 10px;border-radius:999px;text-decoration:none;color:var(--text);font-size:12px;font-weight:700;background:var(--bg);">&larr; Prev</a>
+    <button type="button" id="dockToggle" style="padding:6px 11px;border-radius:999px;border:none;background:var(--primary);color:#fff;font-size:12px;font-weight:700;cursor:pointer;">All Modules</button>
+    <a href="07_Final_Revision.html" style="padding:6px 10px;border-radius:999px;text-decoration:none;color:var(--text);font-size:12px;font-weight:700;background:var(--bg);">Next &rarr;</a>
+  </div>
+</div>
+<script>document.getElementById('dockToggle').addEventListener('click',function(){var d=document.getElementById('dockDrawer');d.style.display=d.style.display==='block'?'none':'block';});</script>
+</body>
+</html>

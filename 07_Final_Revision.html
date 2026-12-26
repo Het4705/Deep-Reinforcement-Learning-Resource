@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Night-Before Final Revision &amp; Formula Sheet — AIMLCZG512 DRL</title>
+<style>
+:root {
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --surface-2: #eef2ff;
+  --text: #0f172a;
+  --muted: #475569;
+  --border: #e2e8f0;
+  --primary: #4f46e5;
+  --primary-soft: rgba(79,70,229,0.10);
+  --accent: #0d9488;
+  --accent-soft: rgba(13,148,136,0.10);
+  --warn: #d97706;
+  --warn-soft: rgba(217,119,6,0.12);
+  --danger: #dc2626;
+  --danger-soft: rgba(220,38,38,0.10);
+  --success: #059669;
+  --success-soft: rgba(5,150,105,0.12);
+  --formula-bg: #0f172a;
+  --formula-text: #f8fafc;
+  --shadow: 0 4px 20px rgba(15,23,42,0.06);
+  --radius: 14px;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #273449;
+  --primary: #818cf8;
+  --primary-soft: rgba(129,140,248,0.16);
+  --accent: #2dd4bf;
+  --accent-soft: rgba(45,212,191,0.14);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251,191,36,0.15);
+  --danger: #f87171;
+  --danger-soft: rgba(248,113,113,0.15);
+  --success: #34d399;
+  --success-soft: rgba(52,211,153,0.15);
+  --formula-bg: #020617;
+  --formula-text: #e2e8f0;
+  --shadow: 0 6px 24px rgba(0,0,0,0.45);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 90;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.menu-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface-2);
+  color: var(--text); cursor: pointer; font-size: 18px;
+}
+.brand { font-weight: 800; font-size: 15px; color: var(--primary); letter-spacing: -0.2px; }
+.brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
+.search-wrap { flex: 1; min-width: 180px; max-width: 360px; position: relative; }
+.search-wrap input {
+  width: 100%; padding: 8px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  font-size: 13px; outline: none;
+}
+.search-wrap input:focus { border-color: var(--primary); }
+.progress-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 999px;
+  background: var(--primary-soft); color: var(--primary);
+  font-size: 12px; font-weight: 700;
+}
+.pbar-mini { width: 70px; height: 7px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.pbar-mini > span { display: block; height: 100%; background: var(--primary); width: 0%; transition: width .3s; }
+.theme-btn {
+  padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 600;
+}
+.layout { display: flex; min-height: calc(100vh - 60px); }
+.sidebar {
+  width: 270px; flex-shrink: 0;
+  background: var(--surface); border-right: 1px solid var(--border);
+  padding: 18px 14px; position: sticky; top: 60px; height: calc(100vh - 60px);
+  overflow-y: auto; transition: transform .25s ease;
+}
+.sidebar h4 {
+  margin: 0 0 10px; font-size: 11px; text-transform: uppercase;
+  letter-spacing: 0.8px; color: var(--muted);
+}
+.nav-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; margin-bottom: 4px; border-radius: 9px;
+  color: var(--text); text-decoration: none; font-size: 13px; font-weight: 500;
+  border: 1px solid transparent; transition: all .15s;
+}
+.nav-link:hover { background: var(--primary-soft); color: var(--primary); }
+.nav-link .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; }
+.nav-link.done .dot { background: var(--success); border-color: var(--success); }
+.main {
+  flex: 1; min-width: 0; padding: 24px clamp(14px, 3vw, 40px) 80px;
+  max-width: 1040px; margin: 0 auto;
+}
+.hero {
+  background: linear-gradient(135deg, #4f46e5 0%, #0d9488 100%);
+  color: #ffffff; border-radius: 18px; padding: 28px 26px; margin-bottom: 24px;
+  box-shadow: 0 12px 30px rgba(79,70,229,0.22);
+}
+.hero .badge {
+  display: inline-block; padding: 4px 10px; border-radius: 999px;
+  background: rgba(255,255,255,0.20); font-size: 12px; font-weight: 700; margin-bottom: 10px;
+}
+.hero h1 { margin: 0 0 8px; font-size: clamp(22px, 3.2vw, 32px); line-height: 1.2; }
+.hero p { margin: 0; opacity: 0.94; font-size: 15px; max-width: 760px; }
+.section-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px 22px; margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+.sec-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.sec-head h2 { margin: 0; font-size: clamp(18px, 2.2vw, 22px); color: var(--text); }
+.done-btn {
+  padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.done-btn.is-done { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+.callout {
+  border-radius: 12px; padding: 14px 16px; margin: 14px 0;
+  border-left: 4px solid var(--primary); background: var(--primary-soft);
+}
+.callout.analogy { border-left-color: #ec4899; background: rgba(236,72,153,0.09); }
+.callout.tip { border-left-color: var(--accent); background: var(--accent-soft); }
+.callout.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.callout.danger { border-left-color: var(--danger); background: var(--danger-soft); }
+.callout strong.label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+.formula-box {
+  background: var(--formula-bg); color: var(--formula-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  padding: 14px 18px; border-radius: 12px; margin: 12px 0;
+  overflow-x: auto; font-size: 14px; line-height: 1.7;
+  border: 1px solid rgba(148,163,184,0.22);
+}
+.formula-box .f-title { color: #93c5fd; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; font-family: inherit; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 14px 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 14px 0; }
+.mini-card {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+}
+.mini-card h4 { margin: 0 0 6px; font-size: 15px; color: var(--primary); }
+.table-wrap { overflow-x: auto; margin: 14px 0; border-radius: 10px; border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--surface-2); font-weight: 700; color: var(--text); }
+tr:last-child td { border-bottom: none; }
+.tag {
+  display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  vertical-align: middle; margin-right: 4px;
+}
+.tag-pyq { background: var(--danger-soft); color: var(--danger); }
+.tag-practice { background: var(--accent-soft); color: var(--accent); }
+.tag-mock { background: var(--warn-soft); color: var(--warn); }
+.tag-ok { background: var(--success-soft); color: var(--success); }
+.tag-unit { background: var(--primary-soft); color: var(--primary); }
+.svg-wrap {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px; margin: 14px 0; text-align: center; overflow-x: auto;
+}
+.svg-wrap svg { max-width: 100%; height: auto; display: inline-block; }
+.lab-box {
+  background: var(--bg); border: 2px solid var(--primary); border-radius: 14px;
+  padding: 18px; margin: 16px 0;
+}
+.lab-box h3 { margin: 0 0 6px; color: var(--primary); font-size: 17px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0; }
+.ctrl { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; min-width: 130px; }
+.ctrl input[type="range"] { accent-color: var(--primary); cursor: pointer; }
+.ctrl input[type="number"], .ctrl select {
+  padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: 13px;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 9px; border: 1px solid transparent;
+  background: var(--primary); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+}
+.btn:hover { opacity: 0.92; }
+.btn.sec { background: var(--surface); color: var(--text); border-color: var(--border); }
+.btn.acc { background: var(--accent); color: #fff; }
+.btn.warn { background: var(--warn); color: #fff; }
+.btn.sm { padding: 5px 10px; font-size: 12px; }
+.qa-item {
+  border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  margin-bottom: 12px; background: var(--bg);
+}
+.qa-ans {
+  display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border);
+}
+.qa-ans.open { display: block; }
+/* Flashcards */
+.fc-stage { perspective: 1000px; max-width: 620px; margin: 14px auto; }
+.fc-card {
+  position: relative; width: 100%; min-height: 190px; cursor: pointer;
+  transform-style: preserve-3d; transition: transform .45s;
+}
+.fc-card.flipped { transform: rotateY(180deg); }
+.fc-face {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  border-radius: 14px; padding: 22px; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; text-align: center;
+  border: 2px solid var(--primary); background: var(--surface);
+}
+.fc-back { transform: rotateY(180deg); background: var(--surface-2); border-color: var(--accent); }
+.fc-controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+/* Quiz */
+.quiz-q { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; background: var(--bg); }
+.quiz-opt {
+  display: block; width: 100%; text-align: left; padding: 9px 12px; margin: 6px 0;
+  border-radius: 9px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); cursor: pointer; font-size: 13.5px;
+}
+.quiz-opt:hover { border-color: var(--primary); }
+.quiz-opt.correct { background: var(--success-soft); border-color: var(--success); color: var(--success); font-weight: 700; }
+.quiz-opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); font-weight: 700; }
+.quiz-exp { display: none; margin-top: 8px; font-size: 13px; padding: 10px; border-radius: 8px; background: var(--surface-2); }
+.quiz-exp.show { display: block; }
+.hidden-by-search { display: none !important; }
+@media (max-width: 860px) {
+  .sidebar {
+    position: fixed; left: 0; top: 60px; z-index: 85;
+    transform: translateX(-105%); box-shadow: var(--shadow);
+  }
+  .sidebar.open { transform: translateX(0); }
+}
+</style>
+</head>
+<body data-page-key="u7_revision">
+<header class="topbar">
+  <button type="button" class="menu-btn" id="menuToggle" aria-label="Toggle menu">&#9776;</button>
+  <div class="brand">AIMLCZG512 DRL<small>Module 07 • Night-Before Cheat Sheet</small></div>
+  <div class="search-wrap"><input type="search" id="liveSearch" placeholder="Search concepts, formulas, PYQs..."></div>
+  <div class="progress-pill"><span>Progress</span><div class="pbar-mini"><span id="progressBar"></span></div><span id="progressLabel">0%</span></div>
+  <button type="button" class="theme-btn" id="themeToggle">Dark Mode</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <h4>On This Page</h4>
+    <a class="nav-link" href="#formulas"><span>1. Master Formula Sheet</span><span class="dot"></span></a>
+<a class="nav-link" href="#cheats"><span>2. 5-Unit Cheat Cards</span><span class="dot"></span></a>
+<a class="nav-link" href="#traps"><span>3. Top 12 Exam Traps</span><span class="dot"></span></a>
+<a class="nav-link" href="#checklist"><span>4. Readiness Checklist</span><span class="dot"></span></a>
+  </aside>
+  <main class="main">
+    <section class="hero">
+      <div class="badge">Module 07 • Night-Before Cheat Sheet</div>
+      <h1>Night-Before Final Revision &amp; Formula Sheet</h1>
+      <p>Everything you need in the final 30 minutes before the AIMLCZG512 Mid-Semester Exam: every formula, 5 ultra-dense cheat cards, and the top 12 traps.</p>
+    </section>
+    
+<section class="section-card" id="formulas">
+  <div class="sec-head">
+    <h2>1. Night-Before Master Formula Sheet (All 5 Units)</h2>
+    <button type="button" class="done-btn" data-sec="formulas">Mark Done</button>
+  </div>
+  
+<div class="formula-box">
+  <div class="f-title">Unit 1 &amp; Unit 2 — TD Tic-Tac-Toe &amp; Multi-Armed Bandits</div>
+  Tic-Tac-Toe TD: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; V(S_t) &larr; V(S_t) + &alpha; [ V(S_(t+1)) &minus; V(S_t) ]<br>
+  Incremental Mean: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Q_(n+1) = Q_n + (1/n) [ R_n &minus; Q_n ]<br>
+  Non-Stationary (&alpha;): &nbsp;&nbsp;&nbsp;&nbsp; Q_(n+1) = Q_n + &alpha; [ R_n &minus; Q_n ]<br>
+  &epsilon;-Greedy (unique a*): &nbsp;&nbsp; P(a*) = (1 &minus; &epsilon;) + &epsilon;/k &nbsp;|&nbsp; P(other) = &epsilon;/k<br>
+  UCB Action Selection: &nbsp;&nbsp; A_t = argmax_a [ Q_t(a) + c &middot; &radic;( ln(t) / N_t(a) ) ]<br>
+  Softmax Policy: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &pi;_t(a) = exp(H_t(a)) / &Sigma;_b exp(H_t(b))
+</div>
+<div class="formula-box">
+  <div class="f-title">Unit 3 — Finite MDPs, Returns &amp; Bellman Equations</div>
+  Backward Return: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; G_t = R_(t+1) + &gamma; G_(t+1) &nbsp;&nbsp; (G_T = 0)<br>
+  Constant Infinite r: &nbsp;&nbsp;&nbsp; G_t = r / (1 &minus; &gamma;) &nbsp;&nbsp; (for 0 &le; &gamma; &lt; 1)<br>
+  Dynamics Marginals: &nbsp;&nbsp;&nbsp;&nbsp; p(s'|s,a) = &Sigma;_r p(s',r|s,a); &nbsp; r(s,a,s') = [&Sigma;_r r&middot;p(s',r|s,a)] / p(s'|s,a)<br>
+  Bellman Expectation: &nbsp;&nbsp;&nbsp; v_&pi;(s) = &Sigma;_a &pi;(a|s) &Sigma;_(s',r) p(s',r|s,a) [ r + &gamma; v_&pi;(s') ]<br>
+  Bellman Optimality: &nbsp;&nbsp;&nbsp;&nbsp; v_*(s) = max_a &Sigma;_(s',r) p(s',r|s,a) [ r + &gamma; v_*(s') ]
+</div>
+<div class="formula-box">
+  <div class="f-title">Unit 4 &amp; Unit 5 — Dynamic Programming &amp; Monte Carlo / Importance Sampling</div>
+  Iterative Policy Eval: &nbsp; V_(k+1)(s) = &Sigma;_a &pi;(a|s) &Sigma;_(s',r) p(s',r|s,a) [ r + &gamma; V_k(s') ]<br>
+  Value Iteration: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; V_(k+1)(s) = max_a &Sigma;_(s',r) p(s',r|s,a) [ r + &gamma; V_k(s') ]<br>
+  &epsilon;-Soft MC Control: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &pi;(a*|s) = 1 &minus; &epsilon; + &epsilon;/|A|; &nbsp; &pi;(a&ne;a*|s) = &epsilon;/|A|<br>
+  Importance Ratio: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &rho;_(t:T&minus;1) = &Pi;_(k=t..T&minus;1) [ &pi;(A_k|S_k) / b(A_k|S_k) ]<br>
+  Ordinary IS (OIS): &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; V_OIS = (&Sigma; &rho;_i G_i) / N &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (unbiased, high variance)<br>
+  Weighted IS (WIS): &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; V_WIS = (&Sigma; &rho;_i G_i) / (&Sigma; &rho;_i) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (biased, low variance)<br>
+  Incremental WIS: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; C &larr; C + W; &nbsp; Q &larr; Q + (W/C) [ G &minus; Q ]; &nbsp; W &larr; W / b(A_t|S_t)
+</div>
+
+</section>
+
+<section class="section-card" id="cheats">
+  <div class="sec-head">
+    <h2>2. Ultra-Dense 5-Unit Cheat Cards</h2>
+    <button type="button" class="done-btn" data-sec="cheats">Mark Done</button>
+  </div>
+  
+<div class="grid-2">
+  <div class="mini-card"><h4>Unit 1 — Intro to RL</h4><p>Trial-and-error + delayed reward. 4 elements: Policy, Reward (immediate), Value (long-run), Model (optional). Reward design must match true goal (avoid reward hacking!).</p></div>
+  <div class="mini-card"><h4>Unit 2 — Bandits</h4><p>Stateless single-step. Sample-avg O(1) incremental fails on drift &rarr; use constant &alpha;. Optimistic starts only help early. UCB explores uncertain arms via &radic;(ln t / N). Contextual adds cue x before action.</p></div>
+  <div class="mini-card"><h4>Unit 3 — Finite MDPs</h4><p>Markov = future depends only on present (S_t, A_t). Compute G_t backwards! Adding +c breaks episodic mazes. Expectation ALWAYS inside max_a in Bellman Optimality.</p></div>
+  <div class="mini-card"><h4>Unit 4 — Dynamic Programming</h4><p>Needs full exact model. PI = fewer outer iterations, expensive eval; VI = 1 cheap sweep, more iterations. In-place async reads fresh values immediately; must update every state infinitely often.</p></div>
+  <div class="mini-card"><h4>Unit 5 — Monte Carlo</h4><p>Model-free, no bootstrapping, episodic only. First-Visit (unbiased) vs Every-Visit (slightly biased, often lower MSE). Off-policy requires Coverage (&pi;&gt;0 &rArr; b&gt;0). WIS drops zero-weight episodes; OIS divides by N.</p></div>
+  <div class="mini-card"><h4>BITS Exam Writing Rule</h4><p>Always (1) state assumptions at top, (2) write general formula, (3) show intermediate tables cleanly, (4) tie every conceptual justification specifically to the problem's story!</p></div>
+</div>
+
+</section>
+
+<section class="section-card" id="traps">
+  <div class="sec-head">
+    <h2>3. Top 12 Exam Traps (Don't Lose Easy Marks!)</h2>
+    <button type="button" class="done-btn" data-sec="traps">Mark Done</button>
+  </div>
+  
+<ol>
+  <li><strong>Forgetting the &epsilon;/k slice on the greedy arm:</strong> P(greedy) is <code>(1 &minus; &epsilon;) + &epsilon;/k</code>, NOT <code>1 &minus; &epsilon;</code>!</li>
+  <li><strong>Confusing "definitely random" vs "possibly greedy":</strong> Picking a greedy arm is <em>possibly greedy</em> (could also come from random branch); picking a strictly non-greedy arm is <em>definitely random</em>.</li>
+  <li><strong>UCB t value:</strong> Always check whether the question gives explicit <code>t</code> (e.g., "after 12 patients, use t=13") and state your <code>t</code> assumption clearly.</li>
+  <li><strong>Putting max BEFORE expectation:</strong> In Bellman Optimality, average over <code>p(s',r|s,a)</code> <em>first</em>, then take <code>max_a</code>.</li>
+  <li><strong>Treating a recording cutoff as termination:</strong> In continuing tasks, stopping at hour 3 drops the discounted tail <code>&gamma;&sup3;v</code>!</li>
+  <li><strong>Mixing up Synchronous vs In-Place Async DP:</strong> Read carefully! If it says "in-place in order H &rarr; M &rarr; L", immediately use the brand-new V(H) when computing V(M).</li>
+  <li><strong>Assuming converged policy = converged values in VI:</strong> Greedy actions often stabilize long before V<sub>k</sub> equals v<sub>*</sub>.</li>
+  <li><strong>Backward-scan First-Visit MC bug:</strong> Scanning backwards hits the <em>last</em> visit first—always take the <em>earliest chronological</em> visit for First-Visit MC!</li>
+  <li><strong>Filtering by state S instead of pair (S, a):</strong> In MC control, First-Visit checks the first occurrence of each <em>(S, a)</em> pair, not just state S.</li>
+  <li><strong>Zero-weight episode in OIS vs WIS:</strong> When &rho;<sub>2</sub>=0, OIS still divides by N=2, whereas WIS divides by &Sigma;&rho; (dropping the zero-weight episode).</li>
+  <li><strong>Off-Policy MC Control stopping bug:</strong> Update Q(S<sub>t</sub>, A<sub>t</sub>) <em>before</em> checking whether A<sub>t</sub> == &pi;(S<sub>t</sub>); stop the loop for earlier states only AFTER updating step t!</li>
+  <li><strong>Writing generic textbook definitions on BITS reasoning questions:</strong> Always mention the specific actors (patients, servers, restaurants, drones) to avoid vague-answer penalties!</li>
+</ol>
+
+</section>
+
+<section class="section-card" id="checklist">
+  <div class="sec-head">
+    <h2>4. Night-Before Interactive Exam Readiness Checklist</h2>
+    <button type="button" class="done-btn" data-sec="checklist">Mark Done</button>
+  </div>
+  
+<div id="readyList"></div>
+
+</section>
+
+  </main>
+</div>
+<script>
+
+
+
+(function() {
+  const PAGE_KEY = document.body.getAttribute('data-page-key') || 'drl_page';
+  function lsGet(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch(e) { return def; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+
+  // Theme
+  const savedTheme = lsGet('drl_theme', 'light');
+  if (savedTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  const themeBtn = document.getElementById('themeToggle');
+  function syncThemeBtn() {
+    if (!themeBtn) return;
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    themeBtn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+  }
+  syncThemeBtn();
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      lsSet('drl_theme', next);
+      syncThemeBtn();
+    });
+  }
+
+  // Mobile sidebar
+  const menuBtn = document.getElementById('menuToggle');
+  const sidebar = document.getElementById('sidebar');
+  if (menuBtn && sidebar) {
+    menuBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+    sidebar.querySelectorAll('a').forEach(a => a.addEventListener('click', () => sidebar.classList.remove('open')));
+  }
+
+  // Live search
+  const searchInput = document.getElementById('liveSearch');
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      document.querySelectorAll('.section-card').forEach(sec => {
+        if (!q || sec.textContent.toLowerCase().includes(q)) sec.classList.remove('hidden-by-search');
+        else sec.classList.add('hidden-by-search');
+      });
+    });
+  }
+
+  // Progress tracking
+  const doneMap = lsGet('drl_done_' + PAGE_KEY, {});
+  function updateProgress() {
+    const secs = Array.from(document.querySelectorAll('.section-card[id]'));
+    if (!secs.length) return;
+    let count = 0;
+    secs.forEach(s => {
+      const id = s.id;
+      const isDone = !!doneMap[id];
+      if (isDone) count++;
+      const btn = s.querySelector('.done-btn');
+      if (btn) {
+        btn.classList.toggle('is-done', isDone);
+        btn.textContent = isDone ? 'Completed' : 'Mark Done';
+      }
+      const nav = document.querySelector('.nav-link[href="#' + id + '"]');
+      if (nav) nav.classList.toggle('done', isDone);
+    });
+    const pct = Math.round((count / secs.length) * 100);
+    const lbl = document.getElementById('progressLabel');
+    const bar = document.getElementById('progressBar');
+    if (lbl) lbl.textContent = pct + '%';
+    if (bar) bar.style.width = pct + '%';
+  }
+  document.querySelectorAll('.done-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-sec');
+      doneMap[id] = !doneMap[id];
+      lsSet('drl_done_' + PAGE_KEY, doneMap);
+      updateProgress();
+    });
+  });
+  updateProgress();
+
+  // Toggleable QA answers
+  document.querySelectorAll('.toggle-ans-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.getAttribute('data-target'));
+      if (!target) return;
+      const open = target.classList.toggle('open');
+      btn.textContent = open ? 'Hide Model Answer' : 'Show Model Answer';
+    });
+  });
+
+})();
+
+
+
+
+(function() {
+  const items = [
+    'Can compute incremental sample-average, constant-alpha, epsilon-greedy probs (including ties), and UCB + critical c*.',
+    'Can distinguish MAB vs Contextual Bandit vs Full MDP with 2 scenario-specific reasons.',
+    'Can compute finite backward returns G_t and infinite geometric returns r/(1-gamma) accurately.',
+    'Can write both Bellman Expectation and Bellman Optimality equations from a transition table.',
+    'Can execute 1–2 sweeps of Synchronous Policy Evaluation, Synchronous VI, In-Place Async VI, and 1 round of Policy Iteration cleanly in a table.',
+    'Can compute First-Visit and Every-Visit MC returns from 3 episodes without the backward-scan bug.',
+    'Can compute Importance Sampling ratios rho, Ordinary IS, Weighted IS (including zero-weight episodes), and state the Coverage condition.',
+    'Have scientific calculator ready for ln(t), square roots, and powers of gamma.'
+  ];
+  let st = {};
+  try { st = JSON.parse(localStorage.getItem('drl_ready_chk') || '{}'); } catch(e) {}
+  const root = document.getElementById('readyList');
+  root.innerHTML = items.map((t,i) => `
+    <label style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:var(--bg);cursor:pointer;">
+      <input type="checkbox" data-i="${i}" ${st[i]?'checked':''} style="margin-top:4px;transform:scale(1.15);accent-color:var(--success);">
+      <span style="font-size:13.5px;">${t}</span>
+    </label>
+  `).join('');
+  root.querySelectorAll('input').forEach(cb => {
+    cb.addEventListener('change', () => {
+      st[cb.getAttribute('data-i')] = cb.checked;
+      try { localStorage.setItem('drl_ready_chk', JSON.stringify(st)); } catch(e) {}
+    });
+  });
+})();
+
+</script>
+
+<div id="bundleDock" style="position:fixed;right:16px;bottom:16px;z-index:999;font-family:inherit;">
+  <div id="dockDrawer" style="display:none;position:absolute;right:0;bottom:48px;width:265px;max-height:65vh;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px;box-shadow:var(--shadow);">
+    <a href="index.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--primary);font-weight:800;font-size:12.5px;border-bottom:1px solid var(--border);margin-bottom:4px;">Home Hub (index.html)</a>
+    <a href="00_Course_Overview.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">00 • Course Overview & Roadmap</a><a href="01_Unit_1_Intro_to_RL.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">01 • Unit 1: Intro to RL</a><a href="02_Unit_2_Multi_Armed_Bandits.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">02 • Unit 2: Multi-Armed Bandits</a><a href="03_Unit_3_Finite_MDPs.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">03 • Unit 3: Finite MDPs</a><a href="04_Unit_4_Dynamic_Programming.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">04 • Unit 4: Dynamic Programming</a><a href="05_Unit_5_Monte_Carlo_Methods.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">05 • Unit 5: Monte Carlo Methods</a><a href="06_PYQ_Practice.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">06 • PYQ & Practice Bank (42 Qs)</a><a href="07_Final_Revision.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;background:var(--primary-soft);font-weight:700;">07 • Night-Before Formula Sheet</a><a href="08_Mock_Examination.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">08 • Timed 30-Mark Mock Exam</a><a href="09_Coverage_Audit.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">09 • 100% Coverage Audit</a>
+  </div>
+  <div style="display:flex;gap:6px;background:var(--surface);border:1px solid var(--border);padding:6px;border-radius:999px;box-shadow:var(--shadow);">
+    <a href="06_PYQ_Practice.html" style="padding:6px 10px;border-radius:999px;text-decoration:none;color:var(--text);font-size:12px;font-weight:700;background:var(--bg);">&larr; Prev</a>
+    <button type="button" id="dockToggle" style="padding:6px 11px;border-radius:999px;border:none;background:var(--primary);color:#fff;font-size:12px;font-weight:700;cursor:pointer;">All Modules</button>
+    <a href="08_Mock_Examination.html" style="padding:6px 10px;border-radius:999px;text-decoration:none;color:var(--text);font-size:12px;font-weight:700;background:var(--bg);">Next &rarr;</a>
+  </div>
+</div>
+<script>document.getElementById('dockToggle').addEventListener('click',function(){var d=document.getElementById('dockDrawer');d.style.display=d.style.display==='block'?'none':'block';});</script>
+</body>
+</html>

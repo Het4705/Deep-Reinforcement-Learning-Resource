@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timed Mid-Term Mock Examination (6×5 = 30 Marks) — AIMLCZG512 DRL</title>
+<style>
+:root {
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --surface-2: #eef2ff;
+  --text: #0f172a;
+  --muted: #475569;
+  --border: #e2e8f0;
+  --primary: #4f46e5;
+  --primary-soft: rgba(79,70,229,0.10);
+  --accent: #0d9488;
+  --accent-soft: rgba(13,148,136,0.10);
+  --warn: #d97706;
+  --warn-soft: rgba(217,119,6,0.12);
+  --danger: #dc2626;
+  --danger-soft: rgba(220,38,38,0.10);
+  --success: #059669;
+  --success-soft: rgba(5,150,105,0.12);
+  --formula-bg: #0f172a;
+  --formula-text: #f8fafc;
+  --shadow: 0 4px 20px rgba(15,23,42,0.06);
+  --radius: 14px;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #273449;
+  --primary: #818cf8;
+  --primary-soft: rgba(129,140,248,0.16);
+  --accent: #2dd4bf;
+  --accent-soft: rgba(45,212,191,0.14);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251,191,36,0.15);
+  --danger: #f87171;
+  --danger-soft: rgba(248,113,113,0.15);
+  --success: #34d399;
+  --success-soft: rgba(52,211,153,0.15);
+  --formula-bg: #020617;
+  --formula-text: #e2e8f0;
+  --shadow: 0 6px 24px rgba(0,0,0,0.45);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 90;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.menu-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface-2);
+  color: var(--text); cursor: pointer; font-size: 18px;
+}
+.brand { font-weight: 800; font-size: 15px; color: var(--primary); letter-spacing: -0.2px; }
+.brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
+.search-wrap { flex: 1; min-width: 180px; max-width: 360px; position: relative; }
+.search-wrap input {
+  width: 100%; padding: 8px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  font-size: 13px; outline: none;
+}
+.search-wrap input:focus { border-color: var(--primary); }
+.progress-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 999px;
+  background: var(--primary-soft); color: var(--primary);
+  font-size: 12px; font-weight: 700;
+}
+.pbar-mini { width: 70px; height: 7px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.pbar-mini > span { display: block; height: 100%; background: var(--primary); width: 0%; transition: width .3s; }
+.theme-btn {
+  padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 600;
+}
+.layout { display: flex; min-height: calc(100vh - 60px); }
+.sidebar {
+  width: 270px; flex-shrink: 0;
+  background: var(--surface); border-right: 1px solid var(--border);
+  padding: 18px 14px; position: sticky; top: 60px; height: calc(100vh - 60px);
+  overflow-y: auto; transition: transform .25s ease;
+}
+.sidebar h4 {
+  margin: 0 0 10px; font-size: 11px; text-transform: uppercase;
+  letter-spacing: 0.8px; color: var(--muted);
+}
+.nav-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; margin-bottom: 4px; border-radius: 9px;
+  color: var(--text); text-decoration: none; font-size: 13px; font-weight: 500;
+  border: 1px solid transparent; transition: all .15s;
+}
+.nav-link:hover { background: var(--primary-soft); color: var(--primary); }
+.nav-link .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; }
+.nav-link.done .dot { background: var(--success); border-color: var(--success); }
+.main {
+  flex: 1; min-width: 0; padding: 24px clamp(14px, 3vw, 40px) 80px;
+  max-width: 1040px; margin: 0 auto;
+}
+.hero {
+  background: linear-gradient(135deg, #4f46e5 0%, #0d9488 100%);
+  color: #ffffff; border-radius: 18px; padding: 28px 26px; margin-bottom: 24px;
+  box-shadow: 0 12px 30px rgba(79,70,229,0.22);
+}
+.hero .badge {
+  display: inline-block; padding: 4px 10px; border-radius: 999px;
+  background: rgba(255,255,255,0.20); font-size: 12px; font-weight: 700; margin-bottom: 10px;
+}
+.hero h1 { margin: 0 0 8px; font-size: clamp(22px, 3.2vw, 32px); line-height: 1.2; }
+.hero p { margin: 0; opacity: 0.94; font-size: 15px; max-width: 760px; }
+.section-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px 22px; margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+.sec-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.sec-head h2 { margin: 0; font-size: clamp(18px, 2.2vw, 22px); color: var(--text); }
+.done-btn {
+  padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.done-btn.is-done { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+.callout {
+  border-radius: 12px; padding: 14px 16px; margin: 14px 0;
+  border-left: 4px solid var(--primary); background: var(--primary-soft);
+}
+.callout.analogy { border-left-color: #ec4899; background: rgba(236,72,153,0.09); }
+.callout.tip { border-left-color: var(--accent); background: var(--accent-soft); }
+.callout.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.callout.danger { border-left-color: var(--danger); background: var(--danger-soft); }
+.callout strong.label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+.formula-box {
+  background: var(--formula-bg); color: var(--formula-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  padding: 14px 18px; border-radius: 12px; margin: 12px 0;
+  overflow-x: auto; font-size: 14px; line-height: 1.7;
+  border: 1px solid rgba(148,163,184,0.22);
+}
+.formula-box .f-title { color: #93c5fd; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; font-family: inherit; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 14px 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 14px 0; }
+.mini-card {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+}
+.mini-card h4 { margin: 0 0 6px; font-size: 15px; color: var(--primary); }
+.table-wrap { overflow-x: auto; margin: 14px 0; border-radius: 10px; border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--surface-2); font-weight: 700; color: var(--text); }
+tr:last-child td { border-bottom: none; }
+.tag {
+  display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  vertical-align: middle; margin-right: 4px;
+}
+.tag-pyq { background: var(--danger-soft); color: var(--danger); }
+.tag-practice { background: var(--accent-soft); color: var(--accent); }
+.tag-mock { background: var(--warn-soft); color: var(--warn); }
+.tag-ok { background: var(--success-soft); color: var(--success); }
+.tag-unit { background: var(--primary-soft); color: var(--primary); }
+.svg-wrap {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px; margin: 14px 0; text-align: center; overflow-x: auto;
+}
+.svg-wrap svg { max-width: 100%; height: auto; display: inline-block; }
+.lab-box {
+  background: var(--bg); border: 2px solid var(--primary); border-radius: 14px;
+  padding: 18px; margin: 16px 0;
+}
+.lab-box h3 { margin: 0 0 6px; color: var(--primary); font-size: 17px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0; }
+.ctrl { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; min-width: 130px; }
+.ctrl input[type="range"] { accent-color: var(--primary); cursor: pointer; }
+.ctrl input[type="number"], .ctrl select {
+  padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: 13px;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 9px; border: 1px solid transparent;
+  background: var(--primary); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+}
+.btn:hover { opacity: 0.92; }
+.btn.sec { background: var(--surface); color: var(--text); border-color: var(--border); }
+.btn.acc { background: var(--accent); color: #fff; }
+.btn.warn { background: var(--warn); color: #fff; }
+.btn.sm { padding: 5px 10px; font-size: 12px; }
+.qa-item {
+  border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  margin-bottom: 12px; background: var(--bg);
+}
+.qa-ans {
+  display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border);
+}
+.qa-ans.open { display: block; }
+/* Flashcards */
+.fc-stage { perspective: 1000px; max-width: 620px; margin: 14px auto; }
+.fc-card {
+  position: relative; width: 100%; min-height: 190px; cursor: pointer;
+  transform-style: preserve-3d; transition: transform .45s;
+}
+.fc-card.flipped { transform: rotateY(180deg); }
+.fc-face {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  border-radius: 14px; padding: 22px; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; text-align: center;
+  border: 2px solid var(--primary); background: var(--surface);
+}
+.fc-back { transform: rotateY(180deg); background: var(--surface-2); border-color: var(--accent); }
+.fc-controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+/* Quiz */
+.quiz-q { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; background: var(--bg); }
+.quiz-opt {
+  display: block; width: 100%; text-align: left; padding: 9px 12px; margin: 6px 0;
+  border-radius: 9px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); cursor: pointer; font-size: 13.5px;
+}
+.quiz-opt:hover { border-color: var(--primary); }
+.quiz-opt.correct { background: var(--success-soft); border-color: var(--success); color: var(--success); font-weight: 700; }
+.quiz-opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); font-weight: 700; }
+.quiz-exp { display: none; margin-top: 8px; font-size: 13px; padding: 10px; border-radius: 8px; background: var(--surface-2); }
+.quiz-exp.show { display: block; }
+.hidden-by-search { display: none !important; }
+@media (max-width: 860px) {
+  .sidebar {
+    position: fixed; left: 0; top: 60px; z-index: 85;
+    transform: translateX(-105%); box-shadow: var(--shadow);
+  }
+  .sidebar.open { transform: translateX(0); }
+}
+</style>
+</head>
+<body data-page-key="u8_mock">
+<header class="topbar">
+  <button type="button" class="menu-btn" id="menuToggle" aria-label="Toggle menu">&#9776;</button>
+  <div class="brand">AIMLCZG512 DRL<small>Module 08 • Timed Mock Paper</small></div>
+  <div class="search-wrap"><input type="search" id="liveSearch" placeholder="Search concepts, formulas, PYQs..."></div>
+  <div class="progress-pill"><span>Progress</span><div class="pbar-mini"><span id="progressBar"></span></div><span id="progressLabel">0%</span></div>
+  <button type="button" class="theme-btn" id="themeToggle">Dark Mode</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <h4>On This Page</h4>
+    <a class="nav-link" href="#timer"><span>Exam Timer & Score</span><span class="dot"></span></a>
+<a class="nav-link" href="#m1"><span>Q1 [2 + 2 + 1 = 5 Marks]</span><span class="dot"></span></a>
+<a class="nav-link" href="#m2"><span>Q2 [2 + 2 + 1 = 5 Marks]</span><span class="dot"></span></a>
+<a class="nav-link" href="#m3"><span>Q3 [2 + 2 + 1 = 5 Marks]</span><span class="dot"></span></a>
+<a class="nav-link" href="#m4"><span>Q4 [3 + 2 = 5 Marks]</span><span class="dot"></span></a>
+<a class="nav-link" href="#m5"><span>Q5 [2 + 2 + 1 = 5 Marks]</span><span class="dot"></span></a>
+<a class="nav-link" href="#m6"><span>Q6 [3 + 2 = 5 Marks]</span><span class="dot"></span></a>
+  </aside>
+  <main class="main">
+    <section class="hero">
+      <div class="badge">Module 08 • Timed Mock Paper</div>
+      <h1>Timed Mid-Term Mock Examination (6×5 = 30 Marks)</h1>
+      <p>Original closed-book 2-hour exam simulation matching the exact AIMLCZG512 EC-2 syllabus pattern with live timer, scratchpads, and self-grading rubric.</p>
+    </section>
+    
+<section class="section-card" id="timer">
+  <div class="sec-head">
+    <h2>Timed Exam Control Panel (6 Questions &times; 5 Marks = 30 Marks • 2 Hours)</h2>
+    <button type="button" class="done-btn" data-sec="timer">Mark Done</button>
+  </div>
+  
+<div class="callout warn">
+  <strong class="label"><span class="tag tag-mock">GENERATED MOCK</span> Closed-Book Mid-Term Simulation</strong>
+  This mock paper matches your syllabus pattern (<strong>6 Questions &times; 5 Marks = 30 Marks</strong>) using <strong>100% fresh original numbers</strong>. Use the scratchpads below, then reveal the marking scheme and enter your self-graded score!
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px;background:var(--bg);border-radius:12px;border:1px solid var(--border);">
+  <div id="clockDisplay" style="font-size:28px;font-weight:800;font-family:monospace;color:var(--primary);min-width:130px;">02:00:00</div>
+  <button type="button" class="btn sm" id="tmStart">Start Timer</button>
+  <button type="button" class="btn sm warn" id="tmPause">Pause</button>
+  <button type="button" class="btn sm sec" id="tmReset">Reset 2:00:00</button>
+  <div style="margin-left:auto;font-weight:800;font-size:15px;">Self-Graded Total: <span id="mockTotal" style="color:var(--success);">0 / 30</span></div>
+</div>
+
+</section>
+
+<section class="section-card" id="m1">
+  <div class="sec-head">
+    <h2>Q1 [2 + 2 + 1 = 5 Marks] — Unit 1 &amp; Unit 3: Smart Grid Battery Controller</h2>
+    <button type="button" class="done-btn" data-sec="m1">Mark Done</button>
+  </div>
+  
+    <p>A home solar battery controller decides each hour whether to <strong>Sell</strong> stored energy now (+3 immediate reward, episode ends) or <strong>Hold</strong> for peak pricing (with prob 0.7 reaches Peak state P with reward 0, then selling at P pays +8 and ends; with prob 0.3 grid outage occurs with reward &minus;2 and ends). Use &gamma; = 0.8.<br>(a) Compute q(Start, Sell), q(Start, Hold), and v<sub>*</sub>(Start). Which action is optimal? [2M]<br>(b) Find the break-even probability p* where Hold ties Sell. [2M]<br>(c) Explain in 2 sentences why this problem cannot be modeled as a standard Multi-Armed Bandit if battery charge carries over across hours. [1M]</p>
+    <textarea class="mock-pad" data-mid="m1" rows="4" placeholder="Type your scratchpad / steps here (auto-saved locally)..." style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;font-size:13.5px;"></textarea>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px;">
+      <button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_m1">Show Model Answer</button>
+      <label style="font-size:13px;font-weight:700;">Your Score (0–5): <input type="number" class="mock-score" data-mid="m1" min="0" max="5" step="0.5" value="0" style="width:65px;padding:4px 8px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);"></label>
+    </div>
+    <div class="qa-ans" id="ans_m1"><p><strong>(a)</strong> v(P) = 8 + 0.8(0) = 8. q(Start, Sell) = <strong>3.0</strong>. q(Start, Hold) = 0.7(0 + 0.8&times;8) + 0.3(&minus;2) = 0.7(6.4) &minus; 0.6 = 4.48 &minus; 0.6 = <strong>3.88</strong>. v<sub>*</sub>(Start) = max(3.0, 3.88) = <strong>3.88</strong> (Optimal: <strong>Hold</strong>).<br><strong>(b)</strong> 6.4p &minus; 2(1&minus;p) = 3 &rArr; 8.4p = 5 &rArr; <strong>p* = 5/8.4 &approx; 0.595</strong>.<br><strong>(c)</strong> Because selling or holding changes the battery's future state of charge, which directly impacts future actions and delayed peak rewards—violating the stateless single-step bandit assumption.</p></div>
+    
+</section>
+
+<section class="section-card" id="m2">
+  <div class="sec-head">
+    <h2>Q2 [2 + 2 + 1 = 5 Marks] — Unit 2: Cloud CDN Mirror Selection (Bandits)</h2>
+    <button type="button" class="done-btn" data-sec="m2">Mark Done</button>
+  </div>
+  
+    <p>A streaming app routes requests to 3 CDN mirrors (M1, M2, M3; reward = 1 if fast load, 0 if lag). Over 6 requests: (1:M1,1), (2:M2,0), (3:M3,1), (4:M1,0), (5:M3,1), (6:M2,1).<br>(a) Compute incremental Q(M1), Q(M2), Q(M3) after 6 requests. [2M]<br>(b) Apply UCB with c = 1.5 at t = 7 (ln 7 &approx; 1.9459) to choose the mirror. [2M]<br>(c) If CDN traffic congestion shifts hourly, write the better update rule and justify in 1 sentence. [1M]</p>
+    <textarea class="mock-pad" data-mid="m2" rows="4" placeholder="Type your scratchpad / steps here (auto-saved locally)..." style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;font-size:13.5px;"></textarea>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px;">
+      <button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_m2">Show Model Answer</button>
+      <label style="font-size:13px;font-weight:700;">Your Score (0–5): <input type="number" class="mock-score" data-mid="m2" min="0" max="5" step="0.5" value="0" style="width:65px;padding:4px 8px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);"></label>
+    </div>
+    <div class="qa-ans" id="ans_m2"><p><strong>(a)</strong> M1: 1&rarr;<strong>0.5</strong> (N=2); M2: 0&rarr;<strong>0.5</strong> (N=2); M3: 1&rarr;<strong>1.0</strong> (N=2).<br><strong>(b)</strong> All N=2, so bonus = 1.5&radic;(1.9459/2) = 1.5(0.9864) = 1.480.<br>UCB(M1)=1.980, UCB(M2)=1.980, UCB(M3)=<strong>2.480</strong> &rArr; Select <strong>M3</strong>.<br><strong>(c)</strong> Use constant step-size <code>Q &larr; Q + &alpha;(R &minus; Q)</code> so recent congestion levels outweigh stale hourly averages.</p></div>
+    
+</section>
+
+<section class="section-card" id="m3">
+  <div class="sec-head">
+    <h2>Q3 [2 + 2 + 1 = 5 Marks] — Unit 3: Returns &amp; Continuing Subscription Value</h2>
+    <button type="button" class="done-btn" data-sec="m3">Mark Done</button>
+  </div>
+  
+    <p>(a) An episodic game with T = 4 produces rewards R<sub>1</sub> = 2, R<sub>2</sub> = &minus;2, R<sub>3</sub> = 4, R<sub>4</sub> = 10 with &gamma; = 0.5. Compute G<sub>3</sub>, G<sub>2</sub>, G<sub>1</sub>, G<sub>0</sub> backwards. [2M]<br>(b) A continuing cloud subscription earns net reward +5 every month forever with &gamma; = 0.75. Compute its true continuing value <em>v</em>, and find how much value is lost if you truncate the log at 2 months. [2M]<br>(c) What happens to the optimal policy of an episodic maze if you add +5 to every step reward? [1M]</p>
+    <textarea class="mock-pad" data-mid="m3" rows="4" placeholder="Type your scratchpad / steps here (auto-saved locally)..." style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;font-size:13.5px;"></textarea>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px;">
+      <button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_m3">Show Model Answer</button>
+      <label style="font-size:13px;font-weight:700;">Your Score (0–5): <input type="number" class="mock-score" data-mid="m3" min="0" max="5" step="0.5" value="0" style="width:65px;padding:4px 8px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);"></label>
+    </div>
+    <div class="qa-ans" id="ans_m3"><p><strong>(a)</strong> G<sub>4</sub>=0; G<sub>3</sub>=<strong>10</strong>; G<sub>2</sub>=4+0.5(10)=<strong>9</strong>; G<sub>1</sub>=&minus;2+0.5(9)=<strong>2.5</strong>; G<sub>0</sub>=2+0.5(2.5)=<strong>3.25</strong>.<br><strong>(b)</strong> v = 5/(1&minus;0.75) = <strong>20.0</strong>. 2-month return = 5 + 0.75(5) = <strong>8.75</strong>. Lost tail = 0.75&sup2;(20) = <strong>11.25</strong>.<br><strong>(c)</strong> The agent may avoid the terminal exit and loop forever to collect infinite +5 rewards!</p></div>
+    
+</section>
+
+<section class="section-card" id="m4">
+  <div class="sec-head">
+    <h2>Q4 [3 + 2 = 5 Marks] — Unit 4: Warehouse Drone Synchronous Value Iteration</h2>
+    <button type="button" class="done-btn" data-sec="m4">Mark Done</button>
+  </div>
+  
+    <p>States: Charged (Ch), Low (Lo); Actions: Deliver (D), Dock (K); &gamma; = 0.8; initial V<sub>0</sub>(Ch) = 2, V<sub>0</sub>(Lo) = 0.<br>&bull; Ch, D: 0.6&rarr;Ch (+4), 0.4&rarr;Lo (+4). &nbsp; Ch, K: 1.0&rarr;Ch (+1).<br>&bull; Lo, D: 0.5&rarr;Lo (&minus;2), 0.5&rarr;Ch (+2). &nbsp; Lo, K: 1.0&rarr;Ch (0).<br>(a) Perform 1 synchronous VI sweep to find V<sub>1</sub>(Ch), V<sub>1</sub>(Lo) and greedy policy &pi;<sub>1</sub>. [3M]<br>(b) If you instead ran <strong>in-place</strong> VI in order Ch &rarr; Lo, what would V<sub>1</sub>(Lo) become? [2M]</p>
+    <textarea class="mock-pad" data-mid="m4" rows="4" placeholder="Type your scratchpad / steps here (auto-saved locally)..." style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;font-size:13.5px;"></textarea>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px;">
+      <button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_m4">Show Model Answer</button>
+      <label style="font-size:13px;font-weight:700;">Your Score (0–5): <input type="number" class="mock-score" data-mid="m4" min="0" max="5" step="0.5" value="0" style="width:65px;padding:4px 8px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);"></label>
+    </div>
+    <div class="qa-ans" id="ans_m4"><p><strong>(a) Synchronous (uses V<sub>0</sub>=(2,0)):</strong><br>&bull; Ch: Q(Ch,D)=4+0.8(0.6&times;2+0.4&times;0)=4+0.96=<strong>4.96</strong>; Q(Ch,K)=1+0.8(2)=2.6 &rArr; <strong>V<sub>1</sub>(Ch)=4.96</strong> (Deliver).<br>&bull; Lo: Q(Lo,D)=0.5(&minus;2+0)+0.5(2+1.6)=&minus;1+1.8=<strong>0.80</strong>; Q(Lo,K)=0+0.8(2)=<strong>1.60</strong> &rArr; <strong>V<sub>1</sub>(Lo)=1.60</strong> (Dock).<br><strong>(b) In-Place (Lo reads NEW V(Ch)=4.96!):</strong><br>Q(Lo,D)=0.5(&minus;2)+0.5(2+0.8&times;4.96)=&minus;1+2.984=1.984; Q(Lo,K)=0+0.8(4.96)=<strong>3.968</strong> &rArr; <strong>V<sub>1</sub>(Lo)=3.968</strong> (Dock).</p></div>
+    
+</section>
+
+<section class="section-card" id="m5">
+  <div class="sec-head">
+    <h2>Q5 [2 + 2 + 1 = 5 Marks] — Unit 5: First-Visit vs Every-Visit Monte Carlo</h2>
+    <button type="button" class="done-btn" data-sec="m5">Mark Done</button>
+  </div>
+  
+    <p>Two episodes with &gamma; = 0.5:<br>E1: X (+2) &rarr; Y (+4) &rarr; X (+6) &rarr; Terminal<br>E2: X (&minus;2) &rarr; X (+8) &rarr; Terminal<br>(a) Compute backward returns for every time step. [2M]<br>(b) Estimate V(X) using First-Visit MC and Every-Visit MC separately. [2M]<br>(c) Explain why Every-Visit MC can have slight finite-sample bias while First-Visit MC is unbiased. [1M]</p>
+    <textarea class="mock-pad" data-mid="m5" rows="4" placeholder="Type your scratchpad / steps here (auto-saved locally)..." style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;font-size:13.5px;"></textarea>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px;">
+      <button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_m5">Show Model Answer</button>
+      <label style="font-size:13px;font-weight:700;">Your Score (0–5): <input type="number" class="mock-score" data-mid="m5" min="0" max="5" step="0.5" value="0" style="width:65px;padding:4px 8px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);"></label>
+    </div>
+    <div class="qa-ans" id="ans_m5"><p><strong>(a)</strong> E1: G<sub>2</sub>(X)=6, G<sub>1</sub>(Y)=4+0.5(6)=7, G<sub>0</sub>(X)=2+0.5(7)=<strong>5.5</strong>. E2: G<sub>1</sub>(X)=8, G<sub>0</sub>(X)=&minus;2+0.5(8)=<strong>2.0</strong>.<br><strong>(b) First-Visit:</strong> V(X)=(5.5+2.0)/2 = <strong>3.75</strong>. <strong>Every-Visit:</strong> V(X)=(5.5+6+2.0+8)/4 = 21.5/4 = <strong>5.375</strong>.<br><strong>(c)</strong> First-visit averages i.i.d. returns (1 per episode, unbiased), whereas Every-Visit averages correlated returns within the same episode, creating small finite-sample bias that vanishes asymptotically.</p></div>
+    
+</section>
+
+<section class="section-card" id="m6">
+  <div class="sec-head">
+    <h2>Q6 [3 + 2 = 5 Marks] — Unit 5: Off-Policy Importance Sampling</h2>
+    <button type="button" class="done-btn" data-sec="m6">Mark Done</button>
+  </div>
+  
+    <p>Two non-terminal states s<sub>1</sub>, s<sub>2</sub>, actions L, R, &gamma; = 0.9. Behavior b picks L/R with 0.5 each everywhere. Target &pi;: at s<sub>1</sub> picks L (0.8), R (0.2); at s<sub>2</sub> picks L (0.5), R (0.5).<br>Episodes: E1 = &lt;s<sub>1</sub>, L, 3, s<sub>2</sub>, R, 5, T&gt;; E2 = &lt;s<sub>1</sub>, R, 2, T&gt;.<br>(a) Compute G and &rho; for each episode, then compute Ordinary IS and Weighted IS estimates of v<sub>&pi;</sub>(s<sub>1</sub>). [3M]<br>(b) If &pi;(R|s<sub>1</sub>) were 0 instead of 0.2, how would OIS and WIS treat E2 differently? [2M]</p>
+    <textarea class="mock-pad" data-mid="m6" rows="4" placeholder="Type your scratchpad / steps here (auto-saved locally)..." style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;font-size:13.5px;"></textarea>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px;">
+      <button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_m6">Show Model Answer</button>
+      <label style="font-size:13px;font-weight:700;">Your Score (0–5): <input type="number" class="mock-score" data-mid="m6" min="0" max="5" step="0.5" value="0" style="width:65px;padding:4px 8px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);"></label>
+    </div>
+    <div class="qa-ans" id="ans_m6"><p><strong>(a)</strong> E1: G<sub>1</sub>=3+0.9(5)=<strong>7.5</strong>; &rho;<sub>1</sub>=(0.8/0.5)(0.5/0.5)=<strong>1.6</strong>; &rho;<sub>1</sub>G<sub>1</sub>=12.0.<br>E2: G<sub>2</sub>=<strong>2.0</strong>; &rho;<sub>2</sub>=0.2/0.5=<strong>0.4</strong>; &rho;<sub>2</sub>G<sub>2</sub>=0.8.<br><strong>OIS</strong> = (12.0+0.8)/2 = <strong>6.40</strong>. <strong>WIS</strong> = 12.8 / (1.6+0.4) = 12.8 / 2.0 = <strong>6.40</strong> (they happen to agree when &Sigma;&rho; = N = 2!).<br><strong>(b)</strong> If &pi;(R|s<sub>1</sub>)=0, &rho;<sub>2</sub>=0: OIS still divides by N=2 (12.0/2 = <strong>6.0</strong>), whereas WIS drops E2 from both numerator and denominator (12.0/1.6 = <strong>7.5</strong>).</p></div>
+    
+</section>
+
+  </main>
+</div>
+<script>
+
+
+
+(function() {
+  const PAGE_KEY = document.body.getAttribute('data-page-key') || 'drl_page';
+  function lsGet(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch(e) { return def; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+
+  // Theme
+  const savedTheme = lsGet('drl_theme', 'light');
+  if (savedTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  const themeBtn = document.getElementById('themeToggle');
+  function syncThemeBtn() {
+    if (!themeBtn) return;
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    themeBtn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+  }
+  syncThemeBtn();
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      lsSet('drl_theme', next);
+      syncThemeBtn();
+    });
+  }
+
+  // Mobile sidebar
+  const menuBtn = document.getElementById('menuToggle');
+  const sidebar = document.getElementById('sidebar');
+  if (menuBtn && sidebar) {
+    menuBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+    sidebar.querySelectorAll('a').forEach(a => a.addEventListener('click', () => sidebar.classList.remove('open')));
+  }
+
+  // Live search
+  const searchInput = document.getElementById('liveSearch');
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      document.querySelectorAll('.section-card').forEach(sec => {
+        if (!q || sec.textContent.toLowerCase().includes(q)) sec.classList.remove('hidden-by-search');
+        else sec.classList.add('hidden-by-search');
+      });
+    });
+  }
+
+  // Progress tracking
+  const doneMap = lsGet('drl_done_' + PAGE_KEY, {});
+  function updateProgress() {
+    const secs = Array.from(document.querySelectorAll('.section-card[id]'));
+    if (!secs.length) return;
+    let count = 0;
+    secs.forEach(s => {
+      const id = s.id;
+      const isDone = !!doneMap[id];
+      if (isDone) count++;
+      const btn = s.querySelector('.done-btn');
+      if (btn) {
+        btn.classList.toggle('is-done', isDone);
+        btn.textContent = isDone ? 'Completed' : 'Mark Done';
+      }
+      const nav = document.querySelector('.nav-link[href="#' + id + '"]');
+      if (nav) nav.classList.toggle('done', isDone);
+    });
+    const pct = Math.round((count / secs.length) * 100);
+    const lbl = document.getElementById('progressLabel');
+    const bar = document.getElementById('progressBar');
+    if (lbl) lbl.textContent = pct + '%';
+    if (bar) bar.style.width = pct + '%';
+  }
+  document.querySelectorAll('.done-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-sec');
+      doneMap[id] = !doneMap[id];
+      lsSet('drl_done_' + PAGE_KEY, doneMap);
+      updateProgress();
+    });
+  });
+  updateProgress();
+
+  // Toggleable QA answers
+  document.querySelectorAll('.toggle-ans-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.getAttribute('data-target'));
+      if (!target) return;
+      const open = target.classList.toggle('open');
+      btn.textContent = open ? 'Hide Model Answer' : 'Show Model Answer';
+    });
+  });
+
+})();
+
+
+
+
+(function() {
+  let secs = 7200, timerId = null;
+  const disp = document.getElementById('clockDisplay');
+  function fmt(s) {
+    const h = String(Math.floor(s/3600)).padStart(2,'0');
+    const m = String(Math.floor((s%3600)/60)).padStart(2,'0');
+    const sc = String(s%60).padStart(2,'0');
+    return h + ':' + m + ':' + sc;
+  }
+  function drawClock() { disp.textContent = fmt(secs); }
+  document.getElementById('tmStart').addEventListener('click', () => {
+    if (timerId) return;
+    timerId = setInterval(() => { if (secs > 0) { secs--; drawClock(); } else { clearInterval(timerId); timerId = null; } }, 1000);
+  });
+  document.getElementById('tmPause').addEventListener('click', () => { if (timerId) { clearInterval(timerId); timerId = null; } });
+  document.getElementById('tmReset').addEventListener('click', () => { if (timerId) { clearInterval(timerId); timerId = null; } secs = 7200; drawClock(); });
+
+  // Scratchpads & Scores
+  let pads = {}, scores = {};
+  try { pads = JSON.parse(localStorage.getItem('drl_mock_pads')||'{}'); } catch(e) {}
+  try { scores = JSON.parse(localStorage.getItem('drl_mock_scores')||'{}'); } catch(e) {}
+  document.querySelectorAll('.mock-pad').forEach(ta => {
+    const id = ta.getAttribute('data-mid');
+    if (pads[id]) ta.value = pads[id];
+    ta.addEventListener('input', () => { pads[id] = ta.value; try { localStorage.setItem('drl_mock_pads', JSON.stringify(pads)); } catch(e) {} });
+  });
+  function calcTotal() {
+    let tot = 0;
+    document.querySelectorAll('.mock-score').forEach(inp => { tot += Math.min(5, Math.max(0, parseFloat(inp.value)||0)); });
+    document.getElementById('mockTotal').textContent = tot.toFixed(1) + ' / 30';
+  }
+  document.querySelectorAll('.mock-score').forEach(inp => {
+    const id = inp.getAttribute('data-mid');
+    if (scores[id] !== undefined) inp.value = scores[id];
+    inp.addEventListener('input', () => { scores[id] = inp.value; try { localStorage.setItem('drl_mock_scores', JSON.stringify(scores)); } catch(e) {} calcTotal(); });
+  });
+  calcTotal();
+})();
+
+</script>
+
+<div id="bundleDock" style="position:fixed;right:16px;bottom:16px;z-index:999;font-family:inherit;">
+  <div id="dockDrawer" style="display:none;position:absolute;right:0;bottom:48px;width:265px;max-height:65vh;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px;box-shadow:var(--shadow);">
+    <a href="index.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--primary);font-weight:800;font-size:12.5px;border-bottom:1px solid var(--border);margin-bottom:4px;">Home Hub (index.html)</a>
+    <a href="00_Course_Overview.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">00 • Course Overview & Roadmap</a><a href="01_Unit_1_Intro_to_RL.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">01 • Unit 1: Intro to RL</a><a href="02_Unit_2_Multi_Armed_Bandits.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">02 • Unit 2: Multi-Armed Bandits</a><a href="03_Unit_3_Finite_MDPs.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">03 • Unit 3: Finite MDPs</a><a href="04_Unit_4_Dynamic_Programming.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">04 • Unit 4: Dynamic Programming</a><a href="05_Unit_5_Monte_Carlo_Methods.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">05 • Unit 5: Monte Carlo Methods</a><a href="06_PYQ_Practice.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">06 • PYQ & Practice Bank (42 Qs)</a><a href="07_Final_Revision.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">07 • Night-Before Formula Sheet</a><a href="08_Mock_Examination.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;background:var(--primary-soft);font-weight:700;">08 • Timed 30-Mark Mock Exam</a><a href="09_Coverage_Audit.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">09 • 100% Coverage Audit</a>
+  </div>
+  <div style="display:flex;gap:6px;background:var(--surface);border:1px solid var(--border);padding:6px;border-radius:999px;box-shadow:var(--shadow);">
+    <a href="07_Final_Revision.html" style="padding:6px 10px;border-radius:999px;text-decoration:none;color:var(--text);font-size:12px;font-weight:700;background:var(--bg);">&larr; Prev</a>
+    <button type="button" id="dockToggle" style="padding:6px 11px;border-radius:999px;border:none;background:var(--primary);color:#fff;font-size:12px;font-weight:700;cursor:pointer;">All Modules</button>
+    <a href="09_Coverage_Audit.html" style="padding:6px 10px;border-radius:999px;text-decoration:none;color:var(--text);font-size:12px;font-weight:700;background:var(--bg);">Next &rarr;</a>
+  </div>
+</div>
+<script>document.getElementById('dockToggle').addEventListener('click',function(){var d=document.getElementById('dockDrawer');d.style.display=d.style.display==='block'?'none':'block';});</script>
+</body>
+</html>

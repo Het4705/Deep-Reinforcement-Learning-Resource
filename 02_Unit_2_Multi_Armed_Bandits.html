@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 2: Multi-Armed Bandits — AIMLCZG512 DRL</title>
+<style>
+:root {
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --surface-2: #eef2ff;
+  --text: #0f172a;
+  --muted: #475569;
+  --border: #e2e8f0;
+  --primary: #4f46e5;
+  --primary-soft: rgba(79,70,229,0.10);
+  --accent: #0d9488;
+  --accent-soft: rgba(13,148,136,0.10);
+  --warn: #d97706;
+  --warn-soft: rgba(217,119,6,0.12);
+  --danger: #dc2626;
+  --danger-soft: rgba(220,38,38,0.10);
+  --success: #059669;
+  --success-soft: rgba(5,150,105,0.12);
+  --formula-bg: #0f172a;
+  --formula-text: #f8fafc;
+  --shadow: 0 4px 20px rgba(15,23,42,0.06);
+  --radius: 14px;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #273449;
+  --primary: #818cf8;
+  --primary-soft: rgba(129,140,248,0.16);
+  --accent: #2dd4bf;
+  --accent-soft: rgba(45,212,191,0.14);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251,191,36,0.15);
+  --danger: #f87171;
+  --danger-soft: rgba(248,113,113,0.15);
+  --success: #34d399;
+  --success-soft: rgba(52,211,153,0.15);
+  --formula-bg: #020617;
+  --formula-text: #e2e8f0;
+  --shadow: 0 6px 24px rgba(0,0,0,0.45);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 90;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.menu-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface-2);
+  color: var(--text); cursor: pointer; font-size: 18px;
+}
+.brand { font-weight: 800; font-size: 15px; color: var(--primary); letter-spacing: -0.2px; }
+.brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
+.search-wrap { flex: 1; min-width: 180px; max-width: 360px; position: relative; }
+.search-wrap input {
+  width: 100%; padding: 8px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  font-size: 13px; outline: none;
+}
+.search-wrap input:focus { border-color: var(--primary); }
+.progress-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 999px;
+  background: var(--primary-soft); color: var(--primary);
+  font-size: 12px; font-weight: 700;
+}
+.pbar-mini { width: 70px; height: 7px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.pbar-mini > span { display: block; height: 100%; background: var(--primary); width: 0%; transition: width .3s; }
+.theme-btn {
+  padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 600;
+}
+.layout { display: flex; min-height: calc(100vh - 60px); }
+.sidebar {
+  width: 270px; flex-shrink: 0;
+  background: var(--surface); border-right: 1px solid var(--border);
+  padding: 18px 14px; position: sticky; top: 60px; height: calc(100vh - 60px);
+  overflow-y: auto; transition: transform .25s ease;
+}
+.sidebar h4 {
+  margin: 0 0 10px; font-size: 11px; text-transform: uppercase;
+  letter-spacing: 0.8px; color: var(--muted);
+}
+.nav-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; margin-bottom: 4px; border-radius: 9px;
+  color: var(--text); text-decoration: none; font-size: 13px; font-weight: 500;
+  border: 1px solid transparent; transition: all .15s;
+}
+.nav-link:hover { background: var(--primary-soft); color: var(--primary); }
+.nav-link .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; }
+.nav-link.done .dot { background: var(--success); border-color: var(--success); }
+.main {
+  flex: 1; min-width: 0; padding: 24px clamp(14px, 3vw, 40px) 80px;
+  max-width: 1040px; margin: 0 auto;
+}
+.hero {
+  background: linear-gradient(135deg, #4f46e5 0%, #0d9488 100%);
+  color: #ffffff; border-radius: 18px; padding: 28px 26px; margin-bottom: 24px;
+  box-shadow: 0 12px 30px rgba(79,70,229,0.22);
+}
+.hero .badge {
+  display: inline-block; padding: 4px 10px; border-radius: 999px;
+  background: rgba(255,255,255,0.20); font-size: 12px; font-weight: 700; margin-bottom: 10px;
+}
+.hero h1 { margin: 0 0 8px; font-size: clamp(22px, 3.2vw, 32px); line-height: 1.2; }
+.hero p { margin: 0; opacity: 0.94; font-size: 15px; max-width: 760px; }
+.section-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px 22px; margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+.sec-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.sec-head h2 { margin: 0; font-size: clamp(18px, 2.2vw, 22px); color: var(--text); }
+.done-btn {
+  padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.done-btn.is-done { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+.callout {
+  border-radius: 12px; padding: 14px 16px; margin: 14px 0;
+  border-left: 4px solid var(--primary); background: var(--primary-soft);
+}
+.callout.analogy { border-left-color: #ec4899; background: rgba(236,72,153,0.09); }
+.callout.tip { border-left-color: var(--accent); background: var(--accent-soft); }
+.callout.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.callout.danger { border-left-color: var(--danger); background: var(--danger-soft); }
+.callout strong.label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+.formula-box {
+  background: var(--formula-bg); color: var(--formula-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  padding: 14px 18px; border-radius: 12px; margin: 12px 0;
+  overflow-x: auto; font-size: 14px; line-height: 1.7;
+  border: 1px solid rgba(148,163,184,0.22);
+}
+.formula-box .f-title { color: #93c5fd; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; font-family: inherit; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 14px 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 14px 0; }
+.mini-card {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+}
+.mini-card h4 { margin: 0 0 6px; font-size: 15px; color: var(--primary); }
+.table-wrap { overflow-x: auto; margin: 14px 0; border-radius: 10px; border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--surface-2); font-weight: 700; color: var(--text); }
+tr:last-child td { border-bottom: none; }
+.tag {
+  display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  vertical-align: middle; margin-right: 4px;
+}
+.tag-pyq { background: var(--danger-soft); color: var(--danger); }
+.tag-practice { background: var(--accent-soft); color: var(--accent); }
+.tag-mock { background: var(--warn-soft); color: var(--warn); }
+.tag-ok { background: var(--success-soft); color: var(--success); }
+.tag-unit { background: var(--primary-soft); color: var(--primary); }
+.svg-wrap {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px; margin: 14px 0; text-align: center; overflow-x: auto;
+}
+.svg-wrap svg { max-width: 100%; height: auto; display: inline-block; }
+.lab-box {
+  background: var(--bg); border: 2px solid var(--primary); border-radius: 14px;
+  padding: 18px; margin: 16px 0;
+}
+.lab-box h3 { margin: 0 0 6px; color: var(--primary); font-size: 17px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0; }
+.ctrl { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; min-width: 130px; }
+.ctrl input[type="range"] { accent-color: var(--primary); cursor: pointer; }
+.ctrl input[type="number"], .ctrl select {
+  padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: 13px;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 9px; border: 1px solid transparent;
+  background: var(--primary); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+}
+.btn:hover { opacity: 0.92; }
+.btn.sec { background: var(--surface); color: var(--text); border-color: var(--border); }
+.btn.acc { background: var(--accent); color: #fff; }
+.btn.warn { background: var(--warn); color: #fff; }
+.btn.sm { padding: 5px 10px; font-size: 12px; }
+.qa-item {
+  border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  margin-bottom: 12px; background: var(--bg);
+}
+.qa-ans {
+  display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border);
+}
+.qa-ans.open { display: block; }
+/* Flashcards */
+.fc-stage { perspective: 1000px; max-width: 620px; margin: 14px auto; }
+.fc-card {
+  position: relative; width: 100%; min-height: 190px; cursor: pointer;
+  transform-style: preserve-3d; transition: transform .45s;
+}
+.fc-card.flipped { transform: rotateY(180deg); }
+.fc-face {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  border-radius: 14px; padding: 22px; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; text-align: center;
+  border: 2px solid var(--primary); background: var(--surface);
+}
+.fc-back { transform: rotateY(180deg); background: var(--surface-2); border-color: var(--accent); }
+.fc-controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+/* Quiz */
+.quiz-q { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; background: var(--bg); }
+.quiz-opt {
+  display: block; width: 100%; text-align: left; padding: 9px 12px; margin: 6px 0;
+  border-radius: 9px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); cursor: pointer; font-size: 13.5px;
+}
+.quiz-opt:hover { border-color: var(--primary); }
+.quiz-opt.correct { background: var(--success-soft); border-color: var(--success); color: var(--success); font-weight: 700; }
+.quiz-opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); font-weight: 700; }
+.quiz-exp { display: none; margin-top: 8px; font-size: 13px; padding: 10px; border-radius: 8px; background: var(--surface-2); }
+.quiz-exp.show { display: block; }
+.hidden-by-search { display: none !important; }
+@media (max-width: 860px) {
+  .sidebar {
+    position: fixed; left: 0; top: 60px; z-index: 85;
+    transform: translateX(-105%); box-shadow: var(--shadow);
+  }
+  .sidebar.open { transform: translateX(0); }
+}
+</style>
+</head>
+<body data-page-key="u2_bandits">
+<header class="topbar">
+  <button type="button" class="menu-btn" id="menuToggle" aria-label="Toggle menu">&#9776;</button>
+  <div class="brand">AIMLCZG512 DRL<small>Unit 02 • Guaranteed Q1 Topic</small></div>
+  <div class="search-wrap"><input type="search" id="liveSearch" placeholder="Search concepts, formulas, PYQs..."></div>
+  <div class="progress-pill"><span>Progress</span><div class="pbar-mini"><span id="progressBar"></span></div><span id="progressLabel">0%</span></div>
+  <button type="button" class="theme-btn" id="themeToggle">Dark Mode</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <h4>On This Page</h4>
+    <a class="nav-link" href="#analogy"><span>1. k-Armed Bandit & Testbed</span><span class="dot"></span></a>
+<a class="nav-link" href="#sampleavg"><span>2. Sample-Avg & ε-Greedy</span><span class="dot"></span></a>
+<a class="nav-link" href="#nonstat"><span>3. Non-Stat, Optimistic, UCB & Softmax</span><span class="dot"></span></a>
+<a class="nav-link" href="#labs"><span>4. Interactive Labs (3)</span><span class="dot"></span></a>
+<a class="nav-link" href="#pyqs"><span>5. Unit 2 PYQs & Samples</span><span class="dot"></span></a>
+<a class="nav-link" href="#flashcards"><span>6. Flashcards</span><span class="dot"></span></a>
+<a class="nav-link" href="#quiz"><span>7. 10-Q Mastery Quiz</span><span class="dot"></span></a>
+<a class="nav-link" href="#audit"><span>8. Coverage Audit</span><span class="dot"></span></a>
+  </aside>
+  <main class="main">
+    <section class="hero">
+      <div class="badge">Unit 02 • Guaranteed Q1 Topic</div>
+      <h1>Unit 2: Multi-Armed Bandits</h1>
+      <p>Sutton & Barto Sec 2.1–2.7, 2.9 • Master exploration vs exploitation, incremental updates, non-stationary tracking, optimistic starts, UCB, Softmax, and contextual bandits.</p>
+    </section>
+    
+<section class="section-card" id="analogy">
+  <div class="sec-head">
+    <h2>1. The k-Armed Bandit Problem (Street Food & Slot Machines)</h2>
+    <button type="button" class="done-btn" data-sec="analogy">Mark Done</button>
+  </div>
+  
+<div class="callout analogy">
+  <strong class="label">Real-Life Analogy — Indian Street-Food Stalls</strong>
+  You're at a night food market with <em>k</em> stalls (pani puri, dosa, momos, chaat). You want the tastiest meals over 10 visits, but you don't know each stall's true quality <strong>q<sub>*</sub>(a)</strong> beforehand! If you stick to the first stall that tasted okay (<strong>Exploitation</strong>), you might miss the #1 stall. If you keep trying random stalls (<strong>Exploration</strong>), you waste visits on bad ones. Welcome to the <strong>Exploration vs. Exploitation dilemma</strong>!
+</div>
+<p>In the formal <strong>k-armed bandit</strong> (Sutton &amp; Barto Sec 2.1; Session 2–3 slides), you repeatedly choose among <em>k</em> actions (like 4 slot machines with hidden true means <em>q<sub>*</sub>(a)=&minus;0.5, q<sub>*</sub>(b)=&minus;0.2, q<sub>*</sub>(c)=0.1, q<sub>*</sub>(d)=0.11</em>). Every pull gives a noisy reward <em>R<sub>t</sub></em> centered at <em>q<sub>*</sub>(A<sub>t</sub>)</em>. There are <strong>no state transitions</strong>—your choice affects only the immediate reward.</p>
+<div class="svg-wrap">
+  <svg viewBox="0 0 680 185" width="660" height="180" role="img" aria-label="4-Armed Bandit Diagram">
+    <rect x="0" y="0" width="680" height="185" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+    <text x="340" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)">4-Armed Bandit (True Means Hidden from Agent)</text>
+    <g transform="translate(35,45)">
+      <rect x="0" y="0" width="135" height="115" rx="10" fill="var(--bg)" stroke="#94a3b8" stroke-width="2"/>
+      <text x="67" y="28" text-anchor="middle" font-weight="700" font-size="14" fill="var(--text)">Arm 1 (a)</text>
+      <text x="67" y="56" text-anchor="middle" font-size="13" fill="var(--danger)">q*(a) = &minus;0.50</text>
+      <text x="67" y="88" text-anchor="middle" font-size="11.5" fill="var(--muted)">R ~ N(&minus;0.5, 1)</text>
+    </g>
+    <g transform="translate(192,45)">
+      <rect x="0" y="0" width="135" height="115" rx="10" fill="var(--bg)" stroke="#94a3b8" stroke-width="2"/>
+      <text x="67" y="28" text-anchor="middle" font-weight="700" font-size="14" fill="var(--text)">Arm 2 (b)</text>
+      <text x="67" y="56" text-anchor="middle" font-size="13" fill="var(--warn)">q*(b) = &minus;0.20</text>
+      <text x="67" y="88" text-anchor="middle" font-size="11.5" fill="var(--muted)">R ~ N(&minus;0.2, 1)</text>
+    </g>
+    <g transform="translate(349,45)">
+      <rect x="0" y="0" width="135" height="115" rx="10" fill="var(--bg)" stroke="#4f46e5" stroke-width="2"/>
+      <text x="67" y="28" text-anchor="middle" font-weight="700" font-size="14" fill="var(--text)">Arm 3 (c)</text>
+      <text x="67" y="56" text-anchor="middle" font-size="13" fill="var(--primary)">q*(c) = +0.10</text>
+      <text x="67" y="88" text-anchor="middle" font-size="11.5" fill="var(--muted)">R ~ N(+0.1, 1)</text>
+    </g>
+    <g transform="translate(506,45)">
+      <rect x="0" y="0" width="135" height="115" rx="10" fill="var(--success-soft)" stroke="#059669" stroke-width="2.5"/>
+      <text x="67" y="28" text-anchor="middle" font-weight="700" font-size="14" fill="var(--success)">Arm 4 (d) ★</text>
+      <text x="67" y="56" text-anchor="middle" font-size="13" font-weight="700" fill="var(--success)">q*(d) = +0.11</text>
+      <text x="67" y="88" text-anchor="middle" font-size="11.5" fill="var(--muted)">Optimal Arm!</text>
+    </g>
+  </svg>
+</div>
+<p><strong>10-Armed Testbed (TB Sec 2.3):</strong> Standard benchmark of <strong>2,000</strong> randomly generated 10-armed bandit problems, each run for <strong>1,000 steps</strong>. Each arm's true mean <em>q<sub>*</sub>(a) ~ N(0, 1)</em>, and each pull returns <em>R<sub>t</sub> = q<sub>*</sub>(a) + Z</em> where <em>Z ~ N(0, 1)</em>.</p>
+
+</section>
+
+<section class="section-card" id="sampleavg">
+  <div class="sec-head">
+    <h2>2. Sample-Average, Greedy vs &epsilon;-Greedy &amp; Incremental Update</h2>
+    <button type="button" class="done-btn" data-sec="sampleavg">Mark Done</button>
+  </div>
+  
+<p>Since true values <em>q<sub>*</sub>(a)</em> are unknown, we maintain an estimate <strong>Q<sub>t</sub>(a)</strong> equal to the average of rewards observed for action <em>a</em> so far.</p>
+<div class="formula-box">
+  <div class="f-title">Sample-Average &amp; O(1) Incremental Update (TB Sec 2.2, 2.4)</div>
+  Q_t(a) = (Sum of rewards when a taken prior to t) / N_t(a)<br><br>
+  <strong>Incremental Form:</strong> &nbsp; Q_(n+1) = Q_n + (1 / n) &middot; [ R_n &minus; Q_n ]<br>
+  <strong>General Pattern:</strong> &nbsp; NewEstimate &larr; OldEstimate + StepSize &middot; [ Target &minus; OldEstimate ]
+</div>
+<p>Why use the incremental form? Instead of storing all past rewards (O(n) memory), you only store <strong>Q(a)</strong> and count <strong>N(a)</strong> — constant <strong>O(1) memory and O(1) compute</strong> per step!</p>
+<h3>&epsilon;-Greedy Action Selection</h3>
+<ul>
+  <li>With probability <strong>1 &minus; &epsilon;</strong>: pick the greedy action <code>argmax_a Q_t(a)</code> (tie-break uniformly).</li>
+  <li>With probability <strong>&epsilon;</strong>: pick uniformly among <strong>ALL <em>k</em> actions</strong> (including the greedy one!).</li>
+</ul>
+<div class="formula-box">
+  <div class="f-title">Exact &epsilon;-Greedy Probabilities (for unique greedy action a*)</div>
+  P(a*) = (1 &minus; &epsilon;) + (&epsilon; / k) &nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp; P(non-greedy a) = &epsilon; / k
+</div>
+<div class="callout tip">
+  <strong class="label">Lecture Ex-1 &amp; Ex-2 Verification</strong>
+  <strong>Ex-1 (k=2, &epsilon;=0.5):</strong> P(greedy) = (1 &minus; 0.5) + 0.5/2 = <strong>0.75</strong> (not 0.50!).<br>
+  <strong>Ex-2 (k=4):</strong> Sequence (A<sub>1</sub>=1, R=1), (2, 1), (2, 2), (2, 2), (3, 0) &rArr; Q(1)=1, Q(2)=(1+2+2)/3 = <strong>1.67</strong>, Q(3)=0, Q(4)=0.
+</div>
+
+</section>
+
+<section class="section-card" id="nonstat">
+  <div class="sec-head">
+    <h2>3. Non-Stationary Bandits, Optimistic Initial Values &amp; UCB</h2>
+    <button type="button" class="done-btn" data-sec="nonstat">Mark Done</button>
+  </div>
+  
+<h3>A. Tracking a Non-Stationary Problem (TB Sec 2.5)</h3>
+<p>When true arm rewards drift over time, sample-average (<code>1/n</code>) fails because its step size shrinks to 0—old obsolete rewards outweigh new ones! Fix: use a <strong>constant step-size &alpha; &isin; (0, 1]</strong> (Exponential Recency-Weighted Average):</p>
+<div class="formula-box">
+  <div class="f-title">Constant Step-Size Update</div>
+  Q_(n+1) = Q_n + &alpha; &middot; [ R_n &minus; Q_n ] = (1 &minus; &alpha;)^n Q_1 + &Sigma;_(i=1..n) &alpha;(1 &minus; &alpha;)^(n&minus;i) R_i
+</div>
+<p><strong>Lecture Table (Reward drops from 8 to 4 at visits 6–10, &alpha;=0.5 vs 1/n):</strong> After 5 visits of 8, both start at 8. At visit 6 (R=4): <code>1/n</code> gives <code>8 + (1/6)(4&minus;8) = 7.33</code> (sluggish!), while constant <code>&alpha;=0.5</code> jumps to <code>8 + 0.5(4&minus;8) = 6.00</code>, then 5.00, 4.50, 4.25, 4.125!</p>
+
+<h3>B. Optimistic Initial Values (TB Sec 2.6)</h3>
+<p>Set initial estimates wildly high (e.g., <strong>Q<sub>1</sub>(a) = +5</strong> when true means are ~0) with greedy selection (<strong>&epsilon; = 0</strong>, &alpha; = 0.1). Every time an arm is pulled, the real reward is "disappointing" compared to +5, so its estimate drops and the agent automatically switches to try untried arms! <strong>Limitation:</strong> Only drives <em>initial</em> exploration; cannot adapt to later non-stationary changes.</p>
+
+<h3>C. Upper-Confidence-Bound (UCB) Action Selection (TB Sec 2.7)</h3>
+<p>&epsilon;-greedy explores blindly (even clearly terrible arms). <strong>UCB</strong> explores smartly by adding an <em>uncertainty bonus</em> to under-tested arms:</p>
+<div class="formula-box">
+  <div class="f-title">UCB Action Selection Formula (Guaranteed Exam Favorite!)</div>
+  A_t = argmax_a [ Q_t(a) + c &middot; &radic;( ln(t) / N_t(a) ) ]
+</div>
+<ul>
+  <li><strong>c &gt; 0</strong> controls exploration degree (higher <em>c</em> = more exploration).</li>
+  <li>If <strong>N<sub>t</sub>(a) = 0</strong>, action <em>a</em> has infinite bonus &rArr; always selected first!</li>
+  <li>As <em>N<sub>t</sub>(a)</em> grows, its uncertainty bonus shrinks; if another arm is ignored while <em>t</em> grows, <code>ln(t)</code> slowly lifts its bonus.</li>
+</ul>
+
+<h3>D. Gradient Bandit (Softmax) &amp; Associative Search (TB Sec 2.8–2.9)</h3>
+<p><strong>Gradient Bandit:</strong> Learns numerical preferences <em>H<sub>t</sub>(a)</em> converted to probabilities via Softmax: <code>&pi;_t(a) = exp(H_t(a)) / &Sigma; exp(H_t(b))</code>. Lecture check: for <code>H = [6, 9, 2]</code>, Softmax gives <strong>[0.047, 0.952, 0.00087]</strong>. Adding a baseline <code>R&#772;_t</code> reduces variance without adding bias.<br>
+<strong>Associative Search (Contextual Bandits):</strong> The agent observes a <strong>context/cue</strong> (e.g., patient age &amp; pain severity, or New vs Returning visitor) <em>before</em> picking an arm, learning a separate policy <em>&pi;(a|s)</em> per context—still single-step (action doesn't affect next state), sitting halfway between ordinary MAB and full MDP!</p>
+
+</section>
+
+<section class="section-card" id="labs">
+  <div class="sec-head">
+    <h2>4. Interactive Labs — Master Bandits Hands-On</h2>
+    <button type="button" class="done-btn" data-sec="labs">Mark Done</button>
+  </div>
+  
+<div class="lab-box">
+  <h3>Lab 2A: Playable 4-Arm Bandit Arena</h3>
+  <p>Click any arm to pull it (noisy rewards around hidden means [&minus;0.5, &minus;0.2, +0.1, +0.5]) or run 20 auto-steps with &epsilon;-Greedy / UCB!</p>
+  <div class="controls">
+    <button type="button" class="btn sm" id="b2_p0">Pull Arm 1</button>
+    <button type="button" class="btn sm" id="b2_p1">Pull Arm 2</button>
+    <button type="button" class="btn sm" id="b2_p2">Pull Arm 3</button>
+    <button type="button" class="btn sm" id="b2_p3">Pull Arm 4</button>
+    <button type="button" class="btn sm acc" id="b2_auto_eps">Auto 20 (&epsilon;=0.2)</button>
+    <button type="button" class="btn sm warn" id="b2_auto_ucb">Auto 20 (UCB c=2)</button>
+    <button type="button" class="btn sm sec" id="b2_reset">Reset</button>
+  </div>
+  <div id="b2_out"></div>
+</div>
+
+<div class="lab-box">
+  <h3>Lab 2B: Live UCB &amp; &epsilon;-Greedy Exam Calculator</h3>
+  <p>Preloaded with <strong>EC2 Set 1 Q1 (Restaurants R1, R2, R3 at t=8)</strong>! Try changing <em>c</em>, <em>&epsilon;</em>, or loading <strong>EC3 Set 1 Q1 (Clinical Trial T1, T2, T3 at t=13)</strong>.</p>
+  <div class="controls">
+    <button type="button" class="btn sm" id="l2b_preset1">Load EC2 Set 1 Q1 (Restaurants)</button>
+    <button type="button" class="btn sm acc" id="l2b_preset2">Load EC3 Set 1 Q1 (Clinical Trial)</button>
+    <label class="ctrl">Time step t:<input type="number" id="l2b_t" value="8" min="2" step="1"></label>
+    <label class="ctrl">UCB c: <span id="l2b_c_val">2.0</span><input type="range" id="l2b_c" min="0" max="3" step="0.1" value="2"></label>
+    <label class="ctrl">&epsilon;-greedy &epsilon;: <span id="l2b_e_val">0.30</span><input type="range" id="l2b_e" min="0" max="1" step="0.05" value="0.3"></label>
+  </div>
+  <div id="l2b_out"></div>
+</div>
+
+<div class="lab-box">
+  <h3>Lab 2C: Non-Stationary Step-Size Tracker (Reward Drops 8 &rarr; 4)</h3>
+  <p>Slide constant <strong>&alpha;</strong> and see how fast it adapts vs sample-average (<code>1/n</code>) when true reward suddenly drops from 8 to 4 after 5 pulls!</p>
+  <div class="controls">
+    <label class="ctrl">Constant &alpha;: <span id="l2c_a_val">0.50</span><input type="range" id="l2c_a" min="0.05" max="0.95" step="0.05" value="0.5"></label>
+  </div>
+  <div id="l2c_out"></div>
+</div>
+
+</section>
+
+<section class="section-card" id="pyqs">
+  <div class="sec-head">
+    <h2>5. Unit 2 Verbatim PYQs &amp; Official Practice Questions</h2>
+    <button type="button" class="done-btn" data-sec="pyqs">Mark Done</button>
+  </div>
+  
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ — EC2 Set 1 Q1 (6 Marks)</span> <strong>Food-Delivery App (R1, R2, R3) — Incremental, UCB &amp; &epsilon;-Greedy</strong></div>
+  <div><p>History over 7 sessions: (1: R1, 1), (2: R2, 0), (3: R3, 1), (4: R1, 1), (5: R2, 1), (6: R3, 0), (7: R2, 1).<br>(a) Incremental averaging Q(R1), Q(R2), Q(R3). [2M] (b) UCB with c=2 at session 8. [2M] (c) &epsilon;-greedy (&epsilon;=0.3) probabilities at session 8. [2M]</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_u2p1">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_u2p1"><p><strong>(a) Incremental Updates:</strong><br>t=1 R1: Q=0+(1&minus;0)/1 = <strong>1.0</strong> (N=1)<br>t=2 R2: Q=0+(0&minus;0)/1 = <strong>0.0</strong> (N=1)<br>t=3 R3: Q=0+(1&minus;0)/1 = <strong>1.0</strong> (N=1)<br>t=4 R1: Q=1+(1&minus;1)/2 = <strong>1.0</strong> (N=2)<br>t=5 R2: Q=0+(1&minus;0)/2 = <strong>0.5</strong> (N=2)<br>t=6 R3: Q=1+(0&minus;1)/2 = <strong>0.5</strong> (N=2)<br>t=7 R2: Q=0.5+(1&minus;0.5)/3 = <strong>0.667</strong> (N=3).<br>Final: <strong>Q(R1)=1.0 (N=2), Q(R2)=0.667 (N=3), Q(R3)=0.5 (N=2)</strong>.<br><strong>(b) UCB at t=8 (ln 8 &approx; 2.0794), c=2:</strong><br>UCB(R1) = 1.0 + 2&radic;(2.0794/2) = 1.0 + 2.039 = <strong>3.039</strong><br>UCB(R2) = 0.667 + 2&radic;(2.0794/3) = 0.667 + 1.665 = <strong>2.332</strong><br>UCB(R3) = 0.5 + 2&radic;(2.0794/2) = 0.5 + 2.039 = <strong>2.539</strong><br>&rArr; Select <strong>R1</strong>! (Note: if using t=7, ln 7 &approx; 1.9459, R1 still wins easily at 2.973 vs 2.473 and 2.277—state t=8 assumption clearly!)<br><strong>(c) &epsilon;-greedy (&epsilon;=0.3, k=3):</strong> Greedy arm is R1.<br>P(R1) = 0.7 + 0.3/3 = <strong>0.80</strong>; P(R2) = 0.3/3 = <strong>0.10</strong>; P(R3) = <strong>0.10</strong>.</p></div>
+</div>
+
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ — EC2 Set 2 Q1 (6 Marks)</span> <strong>E-Learning Platform (Video V, Quiz Q, Text T)</strong></div>
+  <div><p>8 sessions: (1:V,1), (2:Q,0), (3:T,1), (4:V,1), (5:Q,1), (6:T,1), (7:V,0), (8:Q,1).<br>(a) Incremental Q(V), Q(Q), Q(T). [2M] (b) &epsilon;=0.2 probabilities at step 9; classify steps 1, 2, 5 as definitely random or possibly random. [2M] (c) Why sample-average fails when preferences change weekly + alternative rule. [2M]</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_u2p2">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_u2p2"><p><strong>(a)</strong> V: 1 &rarr; 1 &rarr; 2/3 = <strong>0.667</strong> (N=3). Q: 0 &rarr; 0.5 &rarr; 2/3 = <strong>0.667</strong> (N=3). T: 1 &rarr; 1 = <strong>1.0</strong> (N=2).<br><strong>(b)</strong> Greedy at step 9 is <strong>T</strong> (Q=1.0). P(T) = 0.8 + 0.2/3 = <strong>0.867</strong>; P(V) = P(Q) = 0.2/3 = <strong>0.067</strong>.<br>&bull; Step 1: Prior Q=(0,0,0) &rarr; all tied greedy &rarr; <strong>possibly random</strong> (could be greedy tie-break or random).<br>&bull; Step 2: Prior Q=(V:1, Q:0, T:0), greedy is V, picked Q &rarr; <strong>definitely random</strong>!<br>&bull; Step 5: Prior Q=(V:1, Q:0, T:1), greedy={V,T}, picked Q &rarr; <strong>definitely random</strong>!<br><strong>(c)</strong> Sample-average weights all past sessions equally (1/n &rarr; 0), so stale weeks dominate. Use constant step-size <code>Q &larr; Q + &alpha;(R &minus; Q)</code> with <code>&alpha; &isin; (0,1]</code> to exponentially weight recent student preferences.</p></div>
+</div>
+
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ — EC3 Set 1 Q1 (8 Marks)</span> <strong>Clinical Trial UCB, Critical c* &amp; Contextual Bandit</strong></div>
+  <div><p>After 12 patients (t=13): T1(N=4, Q=0.6), T2(N=6, Q=0.5), T3(N=2, Q=0.3).<br>(a) One reason stationarity misleads the clinician. [1M] (b) UCB scores at c=1 + solve critical c* where T1 ties T3. [3M] (c) T3 gives R=1: update via sample-average vs &alpha;=0.4. [2M] (d) Adding patient age/pain/history &rarr; contextual bandit. [2M]</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_u2p3">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_u2p3"><p><strong>(a)</strong> Patient demographics, disease severity, or seasonal strains entering the trial may shift over time, making true relief rates non-stationary.<br><strong>(b)</strong> ln(13) &approx; 2.5649.<br>d<sub>1</sub>=&radic;(2.5649/4)=0.8008 &rArr; UCB(T1)=<strong>1.401</strong>; d<sub>2</sub>=&radic;(2.5649/6)=0.6538 &rArr; UCB(T2)=<strong>1.154</strong>; d<sub>3</sub>=&radic;(2.5649/2)=1.1325 &rArr; UCB(T3)=<strong>1.432</strong> &rArr; Recommend <strong>T3</strong>.<br>Critical c*: 0.6 + c(0.8008) = 0.3 + c(1.1325) &rArr; 0.3 = 0.3317c &rArr; <strong>c* &approx; 0.904</strong>. Above c*: <strong>T3</strong> preferred (more uncertain); below c*: <strong>T1</strong> preferred (higher mean).<br><strong>(c)</strong> Sample-average (N=3): 0.3 + (1&minus;0.3)/3 = <strong>0.533</strong>. Constant &alpha;=0.4: 0.3 + 0.4(1&minus;0.3) = <strong>0.58</strong>. Trust constant-&alpha; more under shifting demographics.<br><strong>(d)</strong> Age/pain/history is the observed <strong>context</strong> before choosing treatment (action affects only current patient). Single Q<sub>t</sub>(a) averages across all patients; learner must estimate context-dependent <strong>Q(x, a)</strong> or policy &pi;(a|x).</p></div>
+</div>
+
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE — EC2 Samples Q4–Q9 Summary</span> <strong>All 6 Official Bandit Practice Problems (Full Solutions in Module 06)</strong></div>
+  <div><p><strong>Q4:</strong> 10-armed testbed optimal-action % vs expected reward per pull (Y beats X in reward 1.085 vs 0.83 despite lower optimal-action % 40% vs 60% because B costs only 0.1 vs 1.2!).<br><strong>Q5:</strong> Bayes' rule on &epsilon;-greedy: P(Explore | A selected) = (0.15/3)/0.90 = <strong>1/18 &approx; 5.56%</strong>.<br><strong>Q6:</strong> Change from 8 to 2: sample mean needs <strong>k = 44</strong> pulls to reach within 0.5, constant &alpha;=0.5 needs only <strong>k = 4</strong>!<br><strong>Q7:</strong> Optimistic Q<sub>1</sub>=10 (&alpha;=0.5) on (4,6,2): Q<sub>B</sub> = 6 + 0.5(1/2)<sup>k</sup> &gt; 6 = Q<sub>C</sub> forever &rArr; C is never re-sampled even if C improves to 9.<br><strong>Q8:</strong> UCB at t=21 (counts 12,6,2; Q=4.8,4.6,4.2): C wins at c=1; threshold c* &approx; <strong>0.8218</strong>.<br><strong>Q9:</strong> Contextual portal (New 60%, Returning 40%): perfect labels = 84/100 vs fixed 60/100; noisy classifier beats fixed whenever error <strong>e &lt; 0.5</strong>.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_u2p4">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_u2p4"><p>Open <strong>Module 06 (PYQ &amp; Practice Bank)</strong> for complete step-by-step derivations of every single sub-part of Q4–Q9, plus EC3 Set 2 Q1!</p></div>
+</div>
+
+</section>
+
+<section class="section-card" id="flashcards">
+  <div class="sec-head">
+    <h2>Interactive Flip Flashcards — Unit 2</h2>
+    <button type="button" class="done-btn" data-sec="flashcards">Mark Done</button>
+  </div>
+  
+<p>Click the card (or press <strong>Flip Card</strong>) to test your recall before peeking at the answer.</p>
+<div id="flashcardApp">
+  <div class="fc-stage">
+    <div class="fc-card" id="fcCard">
+      <div class="fc-face"><span class="tag tag-unit" style="margin-bottom:8px;">QUESTION</span><div id="fcFront" style="font-size:16px;font-weight:700;"></div></div>
+      <div class="fc-face fc-back"><span class="tag tag-ok" style="margin-bottom:8px;">ANSWER</span><div id="fcBack" style="font-size:14.5px;"></div></div>
+    </div>
+  </div>
+  <div class="fc-controls">
+    <button type="button" class="btn sec sm" id="fcPrev">&larr; Prev</button>
+    <button type="button" class="btn sm" id="fcFlip">Flip Card</button>
+    <button type="button" class="btn sec sm" id="fcNext">Next &rarr;</button>
+    <button type="button" class="btn acc sm" id="fcShuffle">Shuffle</button>
+  </div>
+  <div id="fcCounter" style="text-align:center;margin-top:8px;font-size:13px;color:var(--muted);font-weight:600;"></div>
+</div>
+
+</section>
+
+<section class="section-card" id="quiz">
+  <div class="sec-head">
+    <h2>10-Question Mastery Quiz — Unit 2</h2>
+    <button type="button" class="done-btn" data-sec="quiz">Mark Done</button>
+  </div>
+  
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+  <span id="quizScore" class="tag tag-unit" style="font-size:13px;padding:5px 12px;">Score: 0 / 10</span>
+  <button type="button" class="btn sm sec" id="quizReset">Reset Quiz</button>
+</div>
+<div id="quizApp"></div>
+
+</section>
+
+<section class="section-card" id="audit">
+  <div class="sec-head">
+    <h2>8. Source Coverage Audit — Unit 2</h2>
+    <button type="button" class="done-btn" data-sec="audit">Mark Done</button>
+  </div>
+  
+<div class="table-wrap"><table>
+  <thead><tr><th>Source Reference</th><th>Topic Covered</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>Session 2 (49 slides) &amp; Session 3 (48 slides)</td><td>k-armed bandit, 4 slot machines, street-food analogy, sample-average, greedy/&epsilon;-greedy, Ex-1 &amp; Ex-2, 10-armed testbed, incremental, non-stationary 8&rarr;4 table, optimistic +5, UCB, Softmax [6,9,2], contextual bandits</td><td><span class="tag tag-ok">VERIFIED</span></td></tr>
+    <tr><td>DRL EC2 Samples Q4–Q9</td><td>Testbed regret, Bayes exploration prob, k=4 vs 44 non-stationary, optimistic lock-out proof, UCB c* switch, contextual classifier threshold</td><td><span class="tag tag-ok">VERIFIED</span></td></tr>
+    <tr><td>EC2 Set 1 Q1, Set 2 Q1, EC3 Set 1 Q1, Set 2 Q1</td><td>All 4 actual BITS Pilani Bandit exam questions solved verbatim</td><td><span class="tag tag-ok">VERIFIED</span></td></tr>
+  </tbody>
+</table></div>
+
+</section>
+
+  </main>
+</div>
+<script>
+window.FLASHCARDS = [{"q": "Write the O(1) incremental sample-average update formula.", "a": "<code>Q_(n+1) = Q_n + (1/n) &middot; [R_n &minus; Q_n]</code>. Needs only current estimate Q and count n."}, {"q": "For &epsilon;-greedy with k actions and a unique greedy arm a*, what is P(a*)?", "a": "<code>P(a*) = (1 &minus; &epsilon;) + (&epsilon; / k)</code>. Non-greedy arms each get <code>&epsilon; / k</code>."}, {"q": "Why does sample-average (1/n) fail in non-stationary bandits?", "a": "Its step-size 1/n shrinks to 0, weighting ancient obsolete rewards equally with recent ones. Fix: constant step-size &alpha; &isin; (0,1]."}, {"q": "How do Optimistic Initial Values encourage exploration, and what is their limitation?", "a": "High initial Q_1 (e.g. +5) makes real rewards 'disappointing', pushing Q down so untried arms look better. Fails to adapt to later non-stationary changes."}, {"q": "Write the UCB action selection formula.", "a": "<code>A_t = argmax_a [ Q_t(a) + c &middot; &radic;(ln t / N_t(a)) ]</code>. Unvisited arms (N=0) are treated as having infinite UCB."}, {"q": "In UCB, what happens when c increases vs when c = 0?", "a": "Higher <strong>c</strong> boosts exploration of low-count arms; <strong>c = 0</strong> reduces UCB to pure greedy selection."}, {"q": "What is a Contextual Bandit (Associative Search)?", "a": "A bandit where the agent observes a context/state before choosing an action, learning &pi;(a|s), but each action still affects only the immediate reward (no state transition)."}, {"q": "In Softmax Gradient Bandits, why subtract a baseline R&#772;_t?", "a": "The baseline compares rewards against recent average performance, dramatically reducing variance without introducing bias."}, {"q": "Can a method have LOWER optimal-action % yet HIGHER average reward? (Sample Q4)", "a": "Yes! If it picks a near-optimal second-best arm (loss 0.1) instead of terrible arms (loss 1.2), its expected reward is higher."}, {"q": "In &epsilon;-greedy, if the chosen action equals the current greedy arm, was it definitely greedy?", "a": "No—<strong>possibly greedy</strong> (could also have been picked during the &epsilon;/k random branch!). Only choosing a non-greedy arm is <strong>definitely random</strong>."}];
+window.QUIZ_DATA = [{"q": "In a 4-armed bandit with &epsilon; = 0.2 and a unique greedy arm A1, what is P(A1)?", "opts": ["0.80", "0.85", "0.20", "0.25"], "ans": 1, "exp": "P(A1) = (1 - 0.2) + 0.2/4 = 0.80 + 0.05 = 0.85."}, {"q": "Why is incremental updating preferred over storing all past rewards?", "opts": ["It gives a higher final average", "It uses O(1) memory and O(1) compute per step", "It eliminates exploration", "It works only for non-stationary problems"], "ans": 1, "exp": "Incremental updating yields the exact same mean using constant memory and computation."}, {"q": "Which step-size choice is best for a non-stationary bandit where reward means drift weekly?", "opts": ["&alpha;_n = 1/n", "&alpha;_n = 0", "Constant &alpha; &isin; (0, 1]", "&alpha;_n = 1/n&sup2;"], "ans": 2, "exp": "Constant &alpha; gives exponentially decaying weights to older rewards, tracking drift."}, {"q": "In UCB, if arm C has N_t(C) = 0, how is C treated?", "opts": ["Its score is 0", "It is ignored until t > 10", "It is considered a maximizing action (infinite uncertainty bonus)", "Its score equals Q_t(C)"], "ans": 2, "exp": "Dividing by N_t(a)=0 yields infinity, ensuring every arm is tried at least once."}, {"q": "Even if arm A is NOT chosen at step t, does its UCB score change at step t+1?", "opts": ["No, because Q(A) and N(A) didn't change", "Yes, because ln(t) increases as total time t grows", "Yes, its UCB score decreases", "Only if c = 0"], "ans": 1, "exp": "As t increases to t+1, ln(t) grows, gently raising the exploration bonus of unselected arms."}, {"q": "An agent sets Q_1(a) = +5 for all arms with &epsilon; = 0. True means are around 0. What happens?", "opts": ["It gets stuck on arm 1 forever", "It explores every arm early as estimates drop from +5, then exploits", "It continuously adapts to future reward changes forever", "It becomes a UCB agent"], "ans": 1, "exp": "Optimistic initial values force early exploration because every real pull disappoints the +5 estimate."}, {"q": "Before step 5, Q=(V:1, Q:0, T:1). An &epsilon;-greedy agent picks Q. This step was:", "opts": ["Definitely greedy", "Possibly greedy", "Definitely random (exploratory)", "Impossible"], "ans": 2, "exp": "Since Q=0 is strictly below the greedy arms {V, T} at 1, picking Q could ONLY come from the random exploration branch."}, {"q": "What turns a hospital clinical trial bandit into a Contextual Bandit?", "opts": ["Increasing the number of drugs from 3 to 10", "Using patient age and pain severity observed before treatment to pick the drug", "Adding a discount factor &gamma; = 0.9", "Switching from &epsilon;-greedy to UCB"], "ans": 1, "exp": "Observing context features before acting (with single-step independent patient rewards) defines a contextual bandit."}, {"q": "For preferences H = [6, 9, 2], which action gets ~95.2% probability under Softmax?", "opts": ["Action 1 (H=6)", "Action 2 (H=9)", "Action 3 (H=2)", "All get 33.3%"], "ans": 1, "exp": "exp(9) dominates exp(6) and exp(2), giving 0.952 probability to Action 2."}, {"q": "In the 10-armed testbed, each task draws true means q*(a) ~ N(0,1). Why can a suboptimal arm B beat optimal arm A on pull 1?", "opts": ["Because Q_1 is initialized to 5", "Because each pull adds fresh Gaussian noise Z ~ N(0,1)", "Because &epsilon; > 0", "Because of discounting"], "ans": 1, "exp": "Noisy observations R = q*(a) + Z can temporarily push B's sample above A's."}];
+
+(function() {
+  const PAGE_KEY = document.body.getAttribute('data-page-key') || 'drl_page';
+  function lsGet(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch(e) { return def; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+
+  // Theme
+  const savedTheme = lsGet('drl_theme', 'light');
+  if (savedTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  const themeBtn = document.getElementById('themeToggle');
+  function syncThemeBtn() {
+    if (!themeBtn) return;
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    themeBtn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+  }
+  syncThemeBtn();
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      lsSet('drl_theme', next);
+      syncThemeBtn();
+    });
+  }
+
+  // Mobile sidebar
+  const menuBtn = document.getElementById('menuToggle');
+  const sidebar = document.getElementById('sidebar');
+  if (menuBtn && sidebar) {
+    menuBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+    sidebar.querySelectorAll('a').forEach(a => a.addEventListener('click', () => sidebar.classList.remove('open')));
+  }
+
+  // Live search
+  const searchInput = document.getElementById('liveSearch');
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      document.querySelectorAll('.section-card').forEach(sec => {
+        if (!q || sec.textContent.toLowerCase().includes(q)) sec.classList.remove('hidden-by-search');
+        else sec.classList.add('hidden-by-search');
+      });
+    });
+  }
+
+  // Progress tracking
+  const doneMap = lsGet('drl_done_' + PAGE_KEY, {});
+  function updateProgress() {
+    const secs = Array.from(document.querySelectorAll('.section-card[id]'));
+    if (!secs.length) return;
+    let count = 0;
+    secs.forEach(s => {
+      const id = s.id;
+      const isDone = !!doneMap[id];
+      if (isDone) count++;
+      const btn = s.querySelector('.done-btn');
+      if (btn) {
+        btn.classList.toggle('is-done', isDone);
+        btn.textContent = isDone ? 'Completed' : 'Mark Done';
+      }
+      const nav = document.querySelector('.nav-link[href="#' + id + '"]');
+      if (nav) nav.classList.toggle('done', isDone);
+    });
+    const pct = Math.round((count / secs.length) * 100);
+    const lbl = document.getElementById('progressLabel');
+    const bar = document.getElementById('progressBar');
+    if (lbl) lbl.textContent = pct + '%';
+    if (bar) bar.style.width = pct + '%';
+  }
+  document.querySelectorAll('.done-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-sec');
+      doneMap[id] = !doneMap[id];
+      lsSet('drl_done_' + PAGE_KEY, doneMap);
+      updateProgress();
+    });
+  });
+  updateProgress();
+
+  // Toggleable QA answers
+  document.querySelectorAll('.toggle-ans-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.getAttribute('data-target'));
+      if (!target) return;
+      const open = target.classList.toggle('open');
+      btn.textContent = open ? 'Hide Model Answer' : 'Show Model Answer';
+    });
+  });
+
+})();
+
+
+(function() {
+  // Flashcards engine
+  const fcRoot = document.getElementById('flashcardApp');
+  if (fcRoot && window.FLASHCARDS && window.FLASHCARDS.length) {
+    let cards = window.FLASHCARDS.slice();
+    let idx = 0;
+    const cardEl = document.getElementById('fcCard');
+    const qEl = document.getElementById('fcFront');
+    const aEl = document.getElementById('fcBack');
+    const cEl = document.getElementById('fcCounter');
+    function renderCard() {
+      cardEl.classList.remove('flipped');
+      qEl.innerHTML = cards[idx].q;
+      aEl.innerHTML = cards[idx].a;
+      cEl.textContent = 'Card ' + (idx + 1) + ' of ' + cards.length;
+    }
+    cardEl.addEventListener('click', () => cardEl.classList.toggle('flipped'));
+    document.getElementById('fcFlip').addEventListener('click', () => cardEl.classList.toggle('flipped'));
+    document.getElementById('fcPrev').addEventListener('click', () => { idx = (idx - 1 + cards.length) % cards.length; renderCard(); });
+    document.getElementById('fcNext').addEventListener('click', () => { idx = (idx + 1) % cards.length; renderCard(); });
+    document.getElementById('fcShuffle').addEventListener('click', () => {
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
+      idx = 0; renderCard();
+    });
+    renderCard();
+  }
+
+})();
+
+
+(function() {
+  // Quiz engine
+  const quizRoot = document.getElementById('quizApp');
+  if (quizRoot && window.QUIZ_DATA && window.QUIZ_DATA.length) {
+    let score = 0, answered = {};
+    const scoreEl = document.getElementById('quizScore');
+    function renderQuiz() {
+      score = 0; answered = {};
+      if (scoreEl) scoreEl.textContent = 'Score: 0 / ' + window.QUIZ_DATA.length;
+      quizRoot.innerHTML = window.QUIZ_DATA.map((item, qi) => `
+        <div class="quiz-q" data-qi="${qi}">
+          <div style="font-weight:700;margin-bottom:8px;">Q${qi+1}. ${item.q}</div>
+          ${item.opts.map((o, oi) => `<button type="button" class="quiz-opt" data-qi="${qi}" data-oi="${oi}">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')}
+          <div class="quiz-exp" id="qexp_${qi}"><strong>Explanation:</strong> ${item.exp}</div>
+        </div>
+      `).join('');
+      quizRoot.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qi = Number(btn.getAttribute('data-qi'));
+          const oi = Number(btn.getAttribute('data-oi'));
+          if (answered[qi] !== undefined) return;
+          answered[qi] = oi;
+          const correctIdx = window.QUIZ_DATA[qi].ans;
+          const box = btn.closest('.quiz-q');
+          box.querySelectorAll('.quiz-opt').forEach((b, i) => {
+            if (i === correctIdx) b.classList.add('correct');
+            else if (i === oi) b.classList.add('wrong');
+          });
+          if (oi === correctIdx) score++;
+          if (scoreEl) scoreEl.textContent = 'Score: ' + score + ' / ' + window.QUIZ_DATA.length;
+          const exp = document.getElementById('qexp_' + qi);
+          if (exp) exp.classList.add('show');
+        });
+      });
+    }
+    const resetBtn = document.getElementById('quizReset');
+    if (resetBtn) resetBtn.addEventListener('click', renderQuiz);
+    renderQuiz();
+  }
+})();
+
+
+(function() {
+  // Lab 2A: 4-Arm Bandit
+  const trueMeans = [-0.5, -0.2, 0.1, 0.5];
+  let N = [0,0,0,0], Q = [0,0,0,0], t = 0, totalR = 0;
+  function randn() {
+    let u = 0, v = 0;
+    while(u === 0) u = Math.random();
+    while(v === 0) v = Math.random();
+    return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+  }
+  function pull(a) {
+    t++;
+    const r = trueMeans[a] + randn() * 0.6;
+    N[a]++;
+    Q[a] = Q[a] + (r - Q[a]) / N[a];
+    totalR += r;
+    render2a('Pulled Arm ' + (a+1) + ' -> Reward = ' + r.toFixed(2));
+  }
+  function render2a(msg) {
+    const rows = [0,1,2,3].map(i => {
+      const ucb = N[i] === 0 ? 'Infinity' : (Q[i] + 2 * Math.sqrt(Math.log(Math.max(t,1)) / N[i])).toFixed(2);
+      return `<tr><td>Arm ${i+1}</td><td>${N[i]}</td><td><strong>${Q[i].toFixed(3)}</strong></td><td>${ucb}</td></tr>`;
+    }).join('');
+    document.getElementById('b2_out').innerHTML = `
+      <div style="font-size:13px;margin-bottom:8px;"><strong>Steps:</strong> ${t} &nbsp;|&nbsp; <strong>Avg Reward:</strong> ${t ? (totalR/t).toFixed(3) : '0.000'} &nbsp;|&nbsp; <span style="color:var(--primary);">${msg || 'Ready!'}</span></div>
+      <div class="table-wrap"><table><thead><tr><th>Arm</th><th>Pulls N(a)</th><th>Est. Q(a)</th><th>UCB (c=2)</th></tr></thead><tbody>${rows}</tbody></table></div>
+    `;
+  }
+  [0,1,2,3].forEach(i => document.getElementById('b2_p'+i).addEventListener('click', () => pull(i)));
+  document.getElementById('b2_auto_eps').addEventListener('click', () => {
+    for (let s = 0; s < 20; s++) {
+      let a;
+      if (Math.random() < 0.2) a = Math.floor(Math.random() * 4);
+      else a = Q.indexOf(Math.max(...Q));
+      pull(a);
+    }
+  });
+  document.getElementById('b2_auto_ucb').addEventListener('click', () => {
+    for (let s = 0; s < 20; s++) {
+      let best = 0, bestVal = -1e9;
+      for (let i = 0; i < 4; i++) {
+        const val = N[i] === 0 ? 1e9 : Q[i] + 2 * Math.sqrt(Math.log(Math.max(t+1,1)) / N[i]);
+        if (val > bestVal) { bestVal = val; best = i; }
+      }
+      pull(best);
+    }
+  });
+  document.getElementById('b2_reset').addEventListener('click', () => { N=[0,0,0,0]; Q=[0,0,0,0]; t=0; totalR=0; render2a('Reset!'); });
+  render2a();
+
+  // Lab 2B: Live UCB & eps-greedy calculator
+  let arms2b = [
+    { name: 'R1', n: 2, q: 1.0 },
+    { name: 'R2', n: 3, q: 0.6667 },
+    { name: 'R3', n: 2, q: 0.5 }
+  ];
+  function render2b() {
+    const tVal = Math.max(2, parseInt(document.getElementById('l2b_t').value) || 8);
+    const cVal = parseFloat(document.getElementById('l2b_c').value);
+    const eVal = parseFloat(document.getElementById('l2b_e').value);
+    document.getElementById('l2b_c_val').textContent = cVal.toFixed(1);
+    document.getElementById('l2b_e_val').textContent = eVal.toFixed(2);
+    const maxQ = Math.max(...arms2b.map(a => a.q));
+    const greedyCount = arms2b.filter(a => Math.abs(a.q - maxQ) < 1e-6).length;
+    const rows = arms2b.map(a => {
+      const bonus = cVal * Math.sqrt(Math.log(tVal) / a.n);
+      const ucb = a.q + bonus;
+      const isG = Math.abs(a.q - maxQ) < 1e-6;
+      const pEps = (eVal / arms2b.length) + (isG ? (1 - eVal) / greedyCount : 0);
+      return { ...a, bonus, ucb, pEps };
+    });
+    const bestUcb = rows.reduce((m, x) => x.ucb > m.ucb ? x : m, rows[0]);
+    document.getElementById('l2b_out').innerHTML = `
+      <div class="table-wrap"><table>
+        <thead><tr><th>Arm</th><th>N(a)</th><th>Q(a)</th><th>UCB Bonus c&radic;(ln ${tVal}/N)</th><th>UCB Score</th><th>&epsilon;-Greedy Prob</th></tr></thead>
+        <tbody>${rows.map(r => `<tr><td><strong>${r.name}</strong></td><td>${r.n}</td><td>${r.q.toFixed(3)}</td><td>+${r.bonus.toFixed(3)}</td><td><strong>${r.ucb.toFixed(3)}</strong>${r.name===bestUcb.name ? ' <span class="tag tag-ok">UCB Pick</span>' : ''}</td><td>${(r.pEps*100).toFixed(1)}%</td></tr>`).join('')}</tbody>
+      </table></div>
+    `;
+  }
+  document.getElementById('l2b_preset1').addEventListener('click', () => {
+    arms2b = [{ name:'R1', n:2, q:1.0 }, { name:'R2', n:3, q:2/3 }, { name:'R3', n:2, q:0.5 }];
+    document.getElementById('l2b_t').value = 8; document.getElementById('l2b_c').value = 2; document.getElementById('l2b_e').value = 0.3; render2b();
+  });
+  document.getElementById('l2b_preset2').addEventListener('click', () => {
+    arms2b = [{ name:'T1', n:4, q:0.6 }, { name:'T2', n:6, q:0.5 }, { name:'T3', n:2, q:0.3 }];
+    document.getElementById('l2b_t').value = 13; document.getElementById('l2b_c').value = 1; document.getElementById('l2b_e').value = 0.2; render2b();
+  });
+  ['l2b_t','l2b_c','l2b_e'].forEach(id => document.getElementById(id).addEventListener('input', render2b));
+  render2b();
+
+  // Lab 2C: Non-stationary 8 -> 4
+  function render2c() {
+    const a = parseFloat(document.getElementById('l2c_a').value);
+    document.getElementById('l2c_a_val').textContent = a.toFixed(2);
+    let qAvg = 8.0, qConst = 8.0;
+    let rows = '';
+    for (let v = 6; v <= 10; v++) {
+      qAvg = qAvg + (1 / v) * (4 - qAvg);
+      qConst = qConst + a * (4 - qConst);
+      rows += `<tr><td>Visit ${v} (R=4)</td><td>${qAvg.toFixed(3)} (err ${(qAvg-4).toFixed(3)})</td><td><strong>${qConst.toFixed(3)}</strong> (err ${(qConst-4).toFixed(3)})</td></tr>`;
+    }
+    document.getElementById('l2c_out').innerHTML = `
+      <div class="table-wrap"><table><thead><tr><th>Step (True R=4)</th><th>Sample-Average (1/n)</th><th>Constant Step-Size (&alpha;=${a.toFixed(2)})</th></tr></thead><tbody>${rows}</tbody></table></div>
+    `;
+  }
+  document.getElementById('l2c_a').addEventListener('input', render2c);
+  render2c();
+})();
+
+</script>
+
+<div id="bundleDock" style="position:fixed;right:16px;bottom:16px;z-index:999;font-family:inherit;">
+  <div id="dockDrawer" style="display:none;position:absolute;right:0;bottom:48px;width:265px;max-height:65vh;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px;box-shadow:var(--shadow);">
+    <a href="index.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--primary);font-weight:800;font-size:12.5px;border-bottom:1px solid var(--border);margin-bottom:4px;">Home Hub (index.html)</a>
+    <a href="00_Course_Overview.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">00 • Course Overview & Roadmap</a><a href="01_Unit_1_Intro_to_RL.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">01 • Unit 1: Intro to RL</a><a href="02_Unit_2_Multi_Armed_Bandits.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;background:var(--primary-soft);font-weight:700;">02 • Unit 2: Multi-Armed Bandits</a><a href="03_Unit_3_Finite_MDPs.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">03 • Unit 3: Finite MDPs</a><a href="04_Unit_4_Dynamic_Programming.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">04 • Unit 4: Dynamic Programming</a><a href="05_Unit_5_Monte_Carlo_Methods.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">05 • Unit 5: Monte Carlo Methods</a><a href="06_PYQ_Practice.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">06 • PYQ & Practice Bank (42 Qs)</a><a href="07_Final_Revision.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">07 • Night-Before Formula Sheet</a><a href="08_Mock_Examination.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">08 • Timed 30-Mark Mock Exam</a><a href="09_Coverage_Audit.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">09 • 100% Coverage Audit</a>
+  </div>
+  <div style="display:flex;gap:6px;background:var(--surface);border:1px solid var(--border);padding:6px;border-radius:999px;box-shadow:var(--shadow);">
+    <a href="01_Unit_1_Intro_to_RL.html" style="padding:6px 10px;border-radius:999px;text-decoration:none;color:var(--text);font-size:12px;font-weight:700;background:var(--bg);">&larr; Prev</a>
+    <button type="button" id="dockToggle" style="padding:6px 11px;border-radius:999px;border:none;background:var(--primary);color:#fff;font-size:12px;font-weight:700;cursor:pointer;">All Modules</button>
+    <a href="03_Unit_3_Finite_MDPs.html" style="padding:6px 10px;border-radius:999px;text-decoration:none;color:var(--text);font-size:12px;font-weight:700;background:var(--bg);">Next &rarr;</a>
+  </div>
+</div>
+<script>document.getElementById('dockToggle').addEventListener('click',function(){var d=document.getElementById('dockDrawer');d.style.display=d.style.display==='block'?'none':'block';});</script>
+</body>
+</html>

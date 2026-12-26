@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 1: Introduction to Reinforcement Learning — AIMLCZG512 DRL</title>
+<style>
+:root {
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --surface-2: #eef2ff;
+  --text: #0f172a;
+  --muted: #475569;
+  --border: #e2e8f0;
+  --primary: #4f46e5;
+  --primary-soft: rgba(79,70,229,0.10);
+  --accent: #0d9488;
+  --accent-soft: rgba(13,148,136,0.10);
+  --warn: #d97706;
+  --warn-soft: rgba(217,119,6,0.12);
+  --danger: #dc2626;
+  --danger-soft: rgba(220,38,38,0.10);
+  --success: #059669;
+  --success-soft: rgba(5,150,105,0.12);
+  --formula-bg: #0f172a;
+  --formula-text: #f8fafc;
+  --shadow: 0 4px 20px rgba(15,23,42,0.06);
+  --radius: 14px;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #273449;
+  --primary: #818cf8;
+  --primary-soft: rgba(129,140,248,0.16);
+  --accent: #2dd4bf;
+  --accent-soft: rgba(45,212,191,0.14);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251,191,36,0.15);
+  --danger: #f87171;
+  --danger-soft: rgba(248,113,113,0.15);
+  --success: #34d399;
+  --success-soft: rgba(52,211,153,0.15);
+  --formula-bg: #020617;
+  --formula-text: #e2e8f0;
+  --shadow: 0 6px 24px rgba(0,0,0,0.45);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 90;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.menu-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface-2);
+  color: var(--text); cursor: pointer; font-size: 18px;
+}
+.brand { font-weight: 800; font-size: 15px; color: var(--primary); letter-spacing: -0.2px; }
+.brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
+.search-wrap { flex: 1; min-width: 180px; max-width: 360px; position: relative; }
+.search-wrap input {
+  width: 100%; padding: 8px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  font-size: 13px; outline: none;
+}
+.search-wrap input:focus { border-color: var(--primary); }
+.progress-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 999px;
+  background: var(--primary-soft); color: var(--primary);
+  font-size: 12px; font-weight: 700;
+}
+.pbar-mini { width: 70px; height: 7px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.pbar-mini > span { display: block; height: 100%; background: var(--primary); width: 0%; transition: width .3s; }
+.theme-btn {
+  padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 600;
+}
+.layout { display: flex; min-height: calc(100vh - 60px); }
+.sidebar {
+  width: 270px; flex-shrink: 0;
+  background: var(--surface); border-right: 1px solid var(--border);
+  padding: 18px 14px; position: sticky; top: 60px; height: calc(100vh - 60px);
+  overflow-y: auto; transition: transform .25s ease;
+}
+.sidebar h4 {
+  margin: 0 0 10px; font-size: 11px; text-transform: uppercase;
+  letter-spacing: 0.8px; color: var(--muted);
+}
+.nav-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; margin-bottom: 4px; border-radius: 9px;
+  color: var(--text); text-decoration: none; font-size: 13px; font-weight: 500;
+  border: 1px solid transparent; transition: all .15s;
+}
+.nav-link:hover { background: var(--primary-soft); color: var(--primary); }
+.nav-link .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; }
+.nav-link.done .dot { background: var(--success); border-color: var(--success); }
+.main {
+  flex: 1; min-width: 0; padding: 24px clamp(14px, 3vw, 40px) 80px;
+  max-width: 1040px; margin: 0 auto;
+}
+.hero {
+  background: linear-gradient(135deg, #4f46e5 0%, #0d9488 100%);
+  color: #ffffff; border-radius: 18px; padding: 28px 26px; margin-bottom: 24px;
+  box-shadow: 0 12px 30px rgba(79,70,229,0.22);
+}
+.hero .badge {
+  display: inline-block; padding: 4px 10px; border-radius: 999px;
+  background: rgba(255,255,255,0.20); font-size: 12px; font-weight: 700; margin-bottom: 10px;
+}
+.hero h1 { margin: 0 0 8px; font-size: clamp(22px, 3.2vw, 32px); line-height: 1.2; }
+.hero p { margin: 0; opacity: 0.94; font-size: 15px; max-width: 760px; }
+.section-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px 22px; margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+.sec-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.sec-head h2 { margin: 0; font-size: clamp(18px, 2.2vw, 22px); color: var(--text); }
+.done-btn {
+  padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.done-btn.is-done { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+.callout {
+  border-radius: 12px; padding: 14px 16px; margin: 14px 0;
+  border-left: 4px solid var(--primary); background: var(--primary-soft);
+}
+.callout.analogy { border-left-color: #ec4899; background: rgba(236,72,153,0.09); }
+.callout.tip { border-left-color: var(--accent); background: var(--accent-soft); }
+.callout.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.callout.danger { border-left-color: var(--danger); background: var(--danger-soft); }
+.callout strong.label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+.formula-box {
+  background: var(--formula-bg); color: var(--formula-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  padding: 14px 18px; border-radius: 12px; margin: 12px 0;
+  overflow-x: auto; font-size: 14px; line-height: 1.7;
+  border: 1px solid rgba(148,163,184,0.22);
+}
+.formula-box .f-title { color: #93c5fd; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; font-family: inherit; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 14px 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 14px 0; }
+.mini-card {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+}
+.mini-card h4 { margin: 0 0 6px; font-size: 15px; color: var(--primary); }
+.table-wrap { overflow-x: auto; margin: 14px 0; border-radius: 10px; border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--surface-2); font-weight: 700; color: var(--text); }
+tr:last-child td { border-bottom: none; }
+.tag {
+  display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  vertical-align: middle; margin-right: 4px;
+}
+.tag-pyq { background: var(--danger-soft); color: var(--danger); }
+.tag-practice { background: var(--accent-soft); color: var(--accent); }
+.tag-mock { background: var(--warn-soft); color: var(--warn); }
+.tag-ok { background: var(--success-soft); color: var(--success); }
+.tag-unit { background: var(--primary-soft); color: var(--primary); }
+.svg-wrap {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px; margin: 14px 0; text-align: center; overflow-x: auto;
+}
+.svg-wrap svg { max-width: 100%; height: auto; display: inline-block; }
+.lab-box {
+  background: var(--bg); border: 2px solid var(--primary); border-radius: 14px;
+  padding: 18px; margin: 16px 0;
+}
+.lab-box h3 { margin: 0 0 6px; color: var(--primary); font-size: 17px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0; }
+.ctrl { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; min-width: 130px; }
+.ctrl input[type="range"] { accent-color: var(--primary); cursor: pointer; }
+.ctrl input[type="number"], .ctrl select {
+  padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: 13px;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 9px; border: 1px solid transparent;
+  background: var(--primary); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+}
+.btn:hover { opacity: 0.92; }
+.btn.sec { background: var(--surface); color: var(--text); border-color: var(--border); }
+.btn.acc { background: var(--accent); color: #fff; }
+.btn.warn { background: var(--warn); color: #fff; }
+.btn.sm { padding: 5px 10px; font-size: 12px; }
+.qa-item {
+  border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  margin-bottom: 12px; background: var(--bg);
+}
+.qa-ans {
+  display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border);
+}
+.qa-ans.open { display: block; }
+/* Flashcards */
+.fc-stage { perspective: 1000px; max-width: 620px; margin: 14px auto; }
+.fc-card {
+  position: relative; width: 100%; min-height: 190px; cursor: pointer;
+  transform-style: preserve-3d; transition: transform .45s;
+}
+.fc-card.flipped { transform: rotateY(180deg); }
+.fc-face {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  border-radius: 14px; padding: 22px; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; text-align: center;
+  border: 2px solid var(--primary); background: var(--surface);
+}
+.fc-back { transform: rotateY(180deg); background: var(--surface-2); border-color: var(--accent); }
+.fc-controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+/* Quiz */
+.quiz-q { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; background: var(--bg); }
+.quiz-opt {
+  display: block; width: 100%; text-align: left; padding: 9px 12px; margin: 6px 0;
+  border-radius: 9px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); cursor: pointer; font-size: 13.5px;
+}
+.quiz-opt:hover { border-color: var(--primary); }
+.quiz-opt.correct { background: var(--success-soft); border-color: var(--success); color: var(--success); font-weight: 700; }
+.quiz-opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); font-weight: 700; }
+.quiz-exp { display: none; margin-top: 8px; font-size: 13px; padding: 10px; border-radius: 8px; background: var(--surface-2); }
+.quiz-exp.show { display: block; }
+.hidden-by-search { display: none !important; }
+@media (max-width: 860px) {
+  .sidebar {
+    position: fixed; left: 0; top: 60px; z-index: 85;
+    transform: translateX(-105%); box-shadow: var(--shadow);
+  }
+  .sidebar.open { transform: translateX(0); }
+}
+</style>
+</head>
+<body data-page-key="u1_intro">
+<header class="topbar">
+  <button type="button" class="menu-btn" id="menuToggle" aria-label="Toggle menu">&#9776;</button>
+  <div class="brand">AIMLCZG512 DRL<small>Unit 01 • Foundation</small></div>
+  <div class="search-wrap"><input type="search" id="liveSearch" placeholder="Search concepts, formulas, PYQs..."></div>
+  <div class="progress-pill"><span>Progress</span><div class="pbar-mini"><span id="progressBar"></span></div><span id="progressLabel">0%</span></div>
+  <button type="button" class="theme-btn" id="themeToggle">Dark Mode</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <h4>On This Page</h4>
+    <a class="nav-link" href="#analogy"><span>1. Chai Analogy & RL vs SL/UL</span><span class="dot"></span></a>
+<a class="nav-link" href="#elements"><span>2. RL Loop & 4 Elements</span><span class="dot"></span></a>
+<a class="nav-link" href="#tictactoe"><span>3. Tic-Tac-Toe & Rewards</span><span class="dot"></span></a>
+<a class="nav-link" href="#labs"><span>4. Interactive Labs (3)</span><span class="dot"></span></a>
+<a class="nav-link" href="#pyqs"><span>5. Unit 1 PYQs & Samples</span><span class="dot"></span></a>
+<a class="nav-link" href="#flashcards"><span>6. Flashcards</span><span class="dot"></span></a>
+<a class="nav-link" href="#quiz"><span>7. 10-Q Mastery Quiz</span><span class="dot"></span></a>
+<a class="nav-link" href="#audit"><span>8. Coverage Audit</span><span class="dot"></span></a>
+  </aside>
+  <main class="main">
+    <section class="hero">
+      <div class="badge">Unit 01 • Foundation</div>
+      <h1>Unit 1: Introduction to Reinforcement Learning</h1>
+      <p>Sutton & Barto Sec 1.1–1.4 • Master the RL loop, 4 sub-elements, Tic-Tac-Toe TD backups, and reward design.</p>
+    </section>
+    
+<section class="section-card" id="analogy">
+  <div class="sec-head">
+    <h2>1. What is Reinforcement Learning? (The Chai-Making Analogy)</h2>
+    <button type="button" class="done-btn" data-sec="analogy">Mark Done</button>
+  </div>
+  
+<div class="callout analogy">
+  <strong class="label">Real-Life Analogy — Learning to Make Perfect Chai</strong>
+  Imagine learning to make masala chai with no recipe book. You boil water, add tea leaves, milk, ginger, and sugar, then taste it. Too bitter? Next time add less tea. Too watery? Boil longer! Nobody hands you the exact "correct grams" at every second—you only get a <strong>delayed taste score (reward)</strong> at the end, and you learn by <strong>trial and error</strong>.
+</div>
+<p><strong>Reinforcement Learning (RL)</strong> is learning <em>what to do</em>—how to map situations (<strong>states</strong>) to <strong>actions</strong>—so as to maximize a numerical <strong>reward</strong> signal over the long run (Sutton &amp; Barto, Sec 1.1).</p>
+<div class="grid-3">
+  <div class="mini-card">
+    <h4>Supervised Learning</h4>
+    <p>Learns from a <strong>labeled teacher</strong> (input &rarr; exact right answer). Example: predicting if a student will pass from past grades. <em>Limitation:</em> a label doesn't tell you which untried action would have worked better!</p>
+  </div>
+  <div class="mini-card">
+    <h4>Unsupervised Learning</h4>
+    <p>Finds <strong>hidden patterns/clusters</strong> in unlabeled data (no rewards, no labels). Example: grouping customers by shopping habits.</p>
+  </div>
+  <div class="mini-card">
+    <h4>Reinforcement Learning</h4>
+    <p>Learns from <strong>evaluative feedback (rewards)</strong> through interaction. Two signature challenges: <strong>trial-and-error search</strong> and <strong>delayed reward</strong> (plus exploration vs exploitation!).</p>
+  </div>
+</div>
+
+</section>
+
+<section class="section-card" id="elements">
+  <div class="sec-head">
+    <h2>2. The RL Loop & Four Sub-Elements (TB Sec 1.2–1.3)</h2>
+    <button type="button" class="done-btn" data-sec="elements">Mark Done</button>
+  </div>
+  
+<p>At every step <em>t</em>, the <strong>Agent</strong> observes state <em>S<sub>t</sub></em>, takes action <em>A<sub>t</sub></em>, and the <strong>Environment</strong> replies with a scalar reward <em>R<sub>t+1</sub></em> and next state <em>S<sub>t+1</sub></em>.</p>
+<div class="svg-wrap">
+  <svg viewBox="0 0 680 205" width="660" height="200" role="img" aria-label="Agent Environment RL Feedback Loop">
+    <defs>
+      <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5"/>
+      </marker>
+      <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+      </marker>
+    </defs>
+    <rect x="240" y="18" width="200" height="58" rx="12" fill="#4f46e5"/>
+    <text x="340" y="45" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">AGENT (Learner)</text>
+    <text x="340" y="64" text-anchor="middle" fill="#e0e7ff" font-size="12">Policy &pi; &bull; Value V/Q</text>
+
+    <rect x="220" y="130" width="240" height="58" rx="12" fill="#0d9488"/>
+    <text x="340" y="157" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">ENVIRONMENT (World)</text>
+    <text x="340" y="176" text-anchor="middle" fill="#ccfbf1" font-size="12">Dynamics &amp; Reward Generator</text>
+
+    <path d="M 440 47 L 570 47 L 570 159 L 468 159" fill="none" stroke="#4f46e5" stroke-width="3" marker-end="url(#arr1)"/>
+    <rect x="492" y="88" width="156" height="30" rx="8" fill="var(--surface)" stroke="#4f46e5"/>
+    <text x="570" y="108" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">Action A_t</text>
+
+    <path d="M 220 159 L 110 159 L 110 47 L 232 47" fill="none" stroke="#0d9488" stroke-width="3" marker-end="url(#arr2)"/>
+    <rect x="20" y="80" width="180" height="46" rx="8" fill="var(--surface)" stroke="#0d9488"/>
+    <text x="110" y="100" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="700">State S_(t+1)</text>
+    <text x="110" y="118" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700">Reward R_(t+1)</text>
+  </svg>
+</div>
+<p>Beyond the Agent and Environment, Sutton &amp; Barto identify <strong>four main sub-elements</strong> of any RL system:</p>
+<div class="grid-2">
+  <div class="mini-card"><h4>1. Policy (&pi;)</h4><p>The agent's rulebook mapping states to actions (deterministic <em>a = &pi;(s)</em> or stochastic <em>&pi;(a|s)</em>). Think: the brain's decision strategy.</p></div>
+  <div class="mini-card"><h4>2. Reward Signal (R)</h4><p>Immediate scalar score defining the <strong>goal</strong> ("what is good right now"). Immediate, primary, cannot be altered arbitrarily by the agent.</p></div>
+  <div class="mini-card"><h4>3. Value Function (V / Q)</h4><p>Specifies <strong>what is good in the long run</strong>—total expected future reward starting from a state. Hardest to estimate, but drives good decisions!</p></div>
+  <div class="mini-card"><h4>4. Model (Optional)</h4><p>The agent's internal simulator predicting next state &amp; reward. Enables <strong>planning</strong> (Model-Based RL) vs direct trial-and-error (Model-Free RL).</p></div>
+</div>
+<div class="callout tip">
+  <strong class="label">OpenAI RL Taxonomy (Session 1 Slides)</strong>
+  RL algorithms split into <strong>Model-Free RL</strong> (Policy Optimization: Policy Gradient, PPO, A2C/A3C; Q-Learning: DQN, C51, Rainbow) and <strong>Model-Based RL</strong> (Learn the Model: World Models, MBVE; Given the Model: AlphaZero / MCTS).
+</div>
+
+</section>
+
+<section class="section-card" id="tictactoe">
+  <div class="sec-head">
+    <h2>3. Tic-Tac-Toe Extended Example & Autonomous Driving Rewards</h2>
+    <button type="button" class="done-btn" data-sec="tictactoe">Mark Done</button>
+  </div>
+  
+<p>In Lecture 1 (and Sutton &amp; Barto Sec 1.5), we build a Tic-Tac-Toe player that maintains a table of estimated win probabilities <strong>V(s)</strong> for every board state:</p>
+<ul>
+  <li>Winning states: <strong>V(s) = 1.0</strong> &bull; Losing / Draw states: <strong>V(s) = 0.0</strong> &bull; All other states initialized to <strong>V(s) = 0.5</strong>.</li>
+  <li>Most of the time, the agent moves <strong>greedily</strong> (picks the move leading to the highest <em>V(s')</em>). Occasionally it makes an <strong>exploratory</strong> move.</li>
+  <li>After every greedy move from state <em>S<sub>t</sub></em> to <em>S<sub>t+1</sub></em>, it backs up the value using the <strong>Temporal-Difference (TD) update rule</strong>:</li>
+</ul>
+<div class="formula-box">
+  <div class="f-title">Tic-Tac-Toe Value Update Rule</div>
+  V(S_t) &larr; V(S_t) + &alpha; &middot; [ V(S_(t+1)) &minus; V(S_t) ]
+</div>
+<p><strong>Professor's 3 Key Discussion Questions on Step-Size &alpha;:</strong></p>
+<ul>
+  <li><strong>What if &alpha; = 0?</strong> <code>V(S_t)</code> never changes—the agent <em>stops learning</em> completely.</li>
+  <li><strong>What if &alpha; = 1?</strong> <code>V(S_t) &larr; V(S_{t+1})</code>—complete overwrite; noisy opponents cause wild oscillation because old experience is forgotten.</li>
+  <li><strong>What if &alpha; decays slowly over time (e.g., 1/n)?</strong> Estimates converge smoothly to true win probabilities against a stationary opponent (whereas a small constant &alpha; tracks a changing/non-stationary opponent!).</li>
+</ul>
+<h3>Autonomous Driving Reward Design (Session 1)</h3>
+<p>Rewards encode <strong>what</strong> we want, not <strong>how</strong> to achieve it. Example from the lecture deck:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Driving Event</th><th>Reward</th><th>Why?</th></tr></thead>
+  <tbody>
+    <tr><td>Align neatly within lane</td><td><strong>+4</strong></td><td>Encourages safe lane-keeping</td></tr>
+    <tr><td>Maintain speed limit</td><td><strong>+2</strong></td><td>Encourages steady legal progress</td></tr>
+    <tr><td>Erratic steering / lane weave</td><td><strong>&minus;3</strong></td><td>Penalizes unsafe comfort/control</td></tr>
+    <tr><td>Run a stop sign</td><td><strong>&minus;5</strong></td><td>Penalizes traffic violation</td></tr>
+    <tr><td>Go off road</td><td><strong>&minus;10</strong></td><td>Severe safety violation</td></tr>
+    <tr><td>Hit a pedestrian</td><td><strong>&minus;1000</strong></td><td>Catastrophic penalty dominates all short-term gains</td></tr>
+  </tbody>
+</table></div>
+<div class="callout warn">
+  <strong class="label">Reward Hacking Warning (Seen in EC2 Sample Q3!)</strong>
+  If you reward <em>every ticket closure</em> (+1) instead of <em>first-time resolution</em>, an RL support bot learns to close tickets quickly and prematurely so they reopen and earn +1 again! Always align the reward with the true long-term objective.
+</div>
+
+</section>
+
+<section class="section-card" id="labs">
+  <div class="sec-head">
+    <h2>4. Interactive Labs — Play & Discover Unit 1</h2>
+    <button type="button" class="done-btn" data-sec="labs">Mark Done</button>
+  </div>
+  
+<div class="lab-box">
+  <h3>Lab 1A: Quick Activity — RL vs Supervised vs Unsupervised Classifier</h3>
+  <p>Test your intuition on the 6 classic lecture scenarios. Click the right paradigm for each!</p>
+  <div id="lab1a"></div>
+</div>
+
+<div class="lab-box">
+  <h3>Lab 1B: Tic-Tac-Toe Step-Size (&alpha;) &amp; Value Backup Simulator</h3>
+  <p>Watch how <code>V(S_t)</code> moves toward <code>V(S_{t+1})</code> across 5 games as you slide <strong>&alpha;</strong> from 0 to 1.</p>
+  <div class="controls">
+    <label class="ctrl">Initial V(S_t): <span id="l1b_v0_val">0.50</span><input type="range" id="l1b_v0" min="0" max="1" step="0.05" value="0.5"></label>
+    <label class="ctrl">Next State V(S_{t+1}): <span id="l1b_v1_val">1.00</span><input type="range" id="l1b_v1" min="0" max="1" step="0.05" value="1.0"></label>
+    <label class="ctrl">Step Size &alpha;: <span id="l1b_a_val">0.20</span><input type="range" id="l1b_a" min="0" max="1" step="0.05" value="0.2"></label>
+  </div>
+  <div id="lab1b_out" class="formula-box"></div>
+</div>
+
+<div class="lab-box">
+  <h3>Lab 1C: Immediate vs Delayed Reward Explorer (Tutor Q1 Interactive)</h3>
+  <p>A tutor picks <strong>Review</strong> (P(correct)=0.90, P(pass)=0.55) or <strong>Challenge</strong> (P(correct)=0.50, P(pass)=0.75). Correct answer = +2. Slide the delayed <strong>Pass Bonus B</strong> to see where Challenge overtakes Review!</p>
+  <div class="controls">
+    <label class="ctrl">Pass Bonus B: <span id="l1c_b_val">10</span><input type="range" id="l1c_b" min="0" max="15" step="0.5" value="10"></label>
+  </div>
+  <div id="lab1c_out"></div>
+</div>
+
+</section>
+
+<section class="section-card" id="pyqs">
+  <div class="sec-head">
+    <h2>5. Unit 1 Official Practice & PYQ Questions</h2>
+    <button type="button" class="done-btn" data-sec="pyqs">Mark Done</button>
+  </div>
+  
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE — EC2 Sample Q1</span> <strong>Choosing an Exercise for Long-Term Learning</strong></div>
+  <div><p>A tutor selects either <strong>Review</strong> (P(correct)=0.90, P(later pass)=0.55) or <strong>Challenge</strong> (P(correct)=0.50, P(later pass)=0.75). Correct answer = +2, later pass = +10, failure = 0. No discounting.<br>(a) Identify agent, actions, reward signal &amp; difference from supervised pass predictor. (b) Which maximizes immediate vs total expected reward? (c) Replace 10 by bonus <em>B</em>; find smallest <em>B</em> where Challenge &ge; Review.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_u1q1">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_u1q1"><p><strong>(a)</strong> Agent = Tutor; Actions = {Review, Challenge}; Reward = exercise points (+2/0) + delayed test pass bonus (+10/0). A supervised pass predictor only predicts pass probability from labeled history; it does not learn a decision policy or tell you which untried action would have yielded higher long-term reward.<br><strong>(b)</strong> Immediate: E[R<sub>1</sub>|Review] = 0.90(2) = <strong>1.8</strong>; E[R<sub>1</sub>|Challenge] = 0.50(2) = <strong>1.0</strong> &rarr; <strong>Review</strong> wins immediately. Total: E[G|Review] = 1.8 + 0.55(10) = <strong>7.3</strong>; E[G|Challenge] = 1.0 + 0.75(10) = <strong>8.5</strong> &rarr; <strong>Challenge</strong> wins overall by +1.2 points.<br><strong>(c)</strong> 1 + 0.75B &ge; 1.8 + 0.55B &rArr; 0.20B &ge; 0.8 &rArr; <strong>B &ge; 4</strong>.</p></div>
+</div>
+
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE — EC2 Sample Q2</span> <strong>A Dispatch Policy Under Uncertain Traffic</strong></div>
+  <div><p>Direct route: P(on time)=0.60 (+6 on time, &minus;4 late). Bypass: P(on time)=0.90, plus &minus;1 toll every trip. Dispatcher uses Direct 70%, Bypass 30%.<br>(a) Distinguish policy, model, and reward. (b) Find q(D), q(B), and v<sub>&pi;</sub>(S). (c) Expected gain over 50 trips from always using Bypass; bypass cost <em>c</em> for a tie.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_u1q2">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_u1q2"><p><strong>(a)</strong> Policy = 0.70 Direct / 0.30 Bypass (agent's choice). Model = P(on time|route) = 0.60 or 0.90 (environment dynamics). Reward = delivery score minus toll.<br><strong>(b)</strong> q(D) = 0.6(6) + 0.4(&minus;4) = <strong>2</strong>. Bypass pays +5 or &minus;5, so q(B) = 0.9(5) + 0.1(&minus;5) = <strong>4</strong>. v<sub>&pi;</sub>(S) = 0.7(2) + 0.3(4) = <strong>2.6</strong>.<br><strong>(c)</strong> Gain per trip = 4 &minus; 2.6 = 1.4 &rArr; 50 &times; 1.4 = <strong>70 points</strong>. With cost <em>c</em>, q(B) = 0.9(6)+0.1(&minus;4)&minus;c = 5&minus;c. Tie at 5&minus;c = 2 &rArr; <strong>c = 3</strong>.</p></div>
+</div>
+
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE — EC2 Sample Q3</span> <strong>A Reward That Encourages Repeat Closures</strong></div>
+  <div><p>100 support cases. <strong>Quick</strong>: 60 close in 1 try, 30 in 2, 10 in 3. <strong>Investigate</strong>: 90 in 1, 10 in 2, 0 in 3 (costs 0.2/case).<br>(a) Net score if every closure earns +1. (b) Redesign reward for first-time resolution only. (c) Keep +1/closure but charge penalty <em>p</em> per reopening; when does Investigate strictly win?</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_u1q3">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_u1q3"><p><strong>(a)</strong> Quick closures = 60(1)+30(2)+10(3) = <strong>150</strong>. Investigate = 90(1)+10(2) = 110; Net<sub>I</sub> = 110 &minus; 100(0.2) = <strong>90</strong>. Quick wins by 60 despite worse 60% vs 90% first-time resolution!<br><strong>(b)</strong> Award +1 at Day 7 only if resolved on first closure with zero reopenings: Net<sub>Q</sub> = <strong>60</strong>, Net<sub>I</sub> = 90 &minus; 20 = <strong>70</strong> &rarr; Investigate wins by +10.<br><strong>(c)</strong> Reopenings: Quick = 150&minus;100 = 50; Investigate = 110&minus;100 = 10. Need 90 &minus; 10p &gt; 150 &minus; 50p &rArr; 40p &gt; 60 &rArr; <strong>p &gt; 1.5</strong>.</p></div>
+</div>
+
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ — EC2 Set 1 Q5(b) & Set 2 Q5(a)</span> <strong>MAB vs Full MDP Classification (2 Marks Each)</strong></div>
+  <div><p><strong>Set 1 Q5(b):</strong> An autonomous drone must land on a moving ship with stochastic, unknown motion. Can this be modelled as a Multi-Armed Bandit? If not, what RL framework fits?<br><strong>Set 2 Q5(a):</strong> A clinical trial randomly assigns patients to 3 drug dosages; outcomes are independent across patients and history does not influence assignment. MAB or MDP? Give 2 reasons.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_u1q4">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_u1q4"><p><strong>Drone on moving ship:</strong> <strong>No</strong>—cannot be modelled as a MAB because the drone's position/velocity and the ship's motion form a changing <strong>state</strong>, and each thrust action affects future states and delayed landing rewards. Use a <strong>Markov Decision Process (MDP)</strong> (model-free RL since ship motion is unknown).<br><strong>Clinical trial:</strong> <strong>Multi-Armed Bandit (MAB)</strong>. Reasons: (1) Each patient assignment yields an immediate reward with no state transitions carried over to the next patient; (2) Decisions are independent across patients with no delayed/sequential consequences.</p></div>
+</div>
+
+</section>
+
+<section class="section-card" id="flashcards">
+  <div class="sec-head">
+    <h2>Interactive Flip Flashcards — Unit 1</h2>
+    <button type="button" class="done-btn" data-sec="flashcards">Mark Done</button>
+  </div>
+  
+<p>Click the card (or press <strong>Flip Card</strong>) to test your recall before peeking at the answer.</p>
+<div id="flashcardApp">
+  <div class="fc-stage">
+    <div class="fc-card" id="fcCard">
+      <div class="fc-face"><span class="tag tag-unit" style="margin-bottom:8px;">QUESTION</span><div id="fcFront" style="font-size:16px;font-weight:700;"></div></div>
+      <div class="fc-face fc-back"><span class="tag tag-ok" style="margin-bottom:8px;">ANSWER</span><div id="fcBack" style="font-size:14.5px;"></div></div>
+    </div>
+  </div>
+  <div class="fc-controls">
+    <button type="button" class="btn sec sm" id="fcPrev">&larr; Prev</button>
+    <button type="button" class="btn sm" id="fcFlip">Flip Card</button>
+    <button type="button" class="btn sec sm" id="fcNext">Next &rarr;</button>
+    <button type="button" class="btn acc sm" id="fcShuffle">Shuffle</button>
+  </div>
+  <div id="fcCounter" style="text-align:center;margin-top:8px;font-size:13px;color:var(--muted);font-weight:600;"></div>
+</div>
+
+</section>
+
+<section class="section-card" id="quiz">
+  <div class="sec-head">
+    <h2>10-Question Mastery Quiz — Unit 1</h2>
+    <button type="button" class="done-btn" data-sec="quiz">Mark Done</button>
+  </div>
+  
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+  <span id="quizScore" class="tag tag-unit" style="font-size:13px;padding:5px 12px;">Score: 0 / 10</span>
+  <button type="button" class="btn sm sec" id="quizReset">Reset Quiz</button>
+</div>
+<div id="quizApp"></div>
+
+</section>
+
+<section class="section-card" id="audit">
+  <div class="sec-head">
+    <h2>8. Source Coverage Audit — Unit 1</h2>
+    <button type="button" class="done-btn" data-sec="audit">Mark Done</button>
+  </div>
+  
+<div class="table-wrap"><table>
+  <thead><tr><th>Source Reference</th><th>Topic Covered</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>DRL #1 Slides 1–10</td><td>Course objectives, outcomes, evaluation weights (5% quiz, 25% asgn, 30% Mid, 40% Comp), Sutton &amp; Barto TB</td><td><span class="tag tag-ok">VERIFIED</span></td></tr>
+    <tr><td>DRL #1 Slides 11–19</td><td>RL vs Supervised vs Unsupervised, Tea-making analogy, 6-scenario Quick Activity</td><td><span class="tag tag-ok">VERIFIED</span></td></tr>
+    <tr><td>DRL #1 Slides 20–27</td><td>RL Elements (Agent, Action, State, Reward, Environment, Policy, Value Functions, Model) &amp; OpenAI Taxonomy</td><td><span class="tag tag-ok">VERIFIED</span></td></tr>
+    <tr><td>DRL #1 Slides 28–37</td><td>Tic-Tac-Toe TD update rule, 3 &alpha; discussion questions, Autonomous driving reward table</td><td><span class="tag tag-ok">VERIFIED</span></td></tr>
+    <tr><td>DRL EC2 Samples Q1–Q3</td><td>Tutor Review/Challenge, Dispatch Policy Direct/Bypass, Support Bot Repeat Closures</td><td><span class="tag tag-ok">VERIFIED</span></td></tr>
+  </tbody>
+</table></div>
+
+</section>
+
+  </main>
+</div>
+<script>
+window.FLASHCARDS = [{"q": "What are the two most important distinguishing features of Reinforcement Learning?", "a": "<strong>Trial-and-error search</strong> and <strong>delayed reward</strong> (learning evaluative feedback through interaction rather than labeled instructions)."}, {"q": "What is the key difference between a Reward Signal and a Value Function?", "a": "<strong>Reward</strong> measures what is good <em>immediately</em>; <strong>Value Function</strong> measures total expected future reward—what is good in the <em>long run</em>."}, {"q": "What are the 4 main sub-elements of an RL system (beyond Agent & Environment)?", "a": "1. <strong>Policy (&pi;)</strong>, 2. <strong>Reward signal (R)</strong>, 3. <strong>Value function (V/Q)</strong>, and 4. optionally a <strong>Model</strong> of the environment."}, {"q": "In Tic-Tac-Toe TD update V(S_t) &larr; V(S_t) + &alpha;[V(S_{t+1}) &minus; V(S_t)], what happens if &alpha; = 0 vs &alpha; = 1?", "a": "At <strong>&alpha; = 0</strong>, no learning occurs. At <strong>&alpha; = 1</strong>, old value is completely overwritten by the latest next state, causing noisy oscillation."}, {"q": "Why does a supervised pass-predictor fail as an RL tutor?", "a": "It only predicts labels from past data; it cannot reason about <em>counterfactual untried actions</em> or optimize a sequential decision policy."}, {"q": "What is Model-Free vs Model-Based RL?", "a": "<strong>Model-Based</strong> uses/learns a transition &amp; reward model to <em>plan</em> ahead (e.g., DP, AlphaZero). <strong>Model-Free</strong> learns values or policies directly from trial-and-error experience (e.g., MC, TD, Q-learning)."}, {"q": "What is Reward Hacking? Give the EC2 Sample Q3 example.", "a": "When an agent exploits a poorly designed reward proxy: rewarding +1 per ticket closure makes a support bot close tickets prematurely so they reopen and pay +1 again!"}, {"q": "When should you model a problem as a Multi-Armed Bandit vs an MDP?", "a": "Use <strong>MAB</strong> when actions don't change future states (independent immediate rewards). Use <strong>MDP</strong> when actions change states and have delayed consequences."}];
+window.QUIZ_DATA = [{"q": "Which two features best distinguish RL from Supervised and Unsupervised Learning?", "opts": ["Labeled datasets and gradient descent", "Trial-and-error search and delayed reward", "Clustering and dimensionality reduction", "Exact transition models and linear regression"], "ans": 1, "exp": "Sutton & Barto Sec 1.1 defines trial-and-error search and delayed reward as the two signature features of RL."}, {"q": "In the Dispatch Policy problem (Direct 70%, Bypass 30%, P(on time|Direct)=0.60), what is the 0.60 probability?", "opts": ["The policy", "The reward signal", "The environment model (dynamics)", "The value function"], "ans": 2, "exp": "The 70%/30% split is the agent's policy; P(on time | route) = 0.60 is the environment's transition/outcome model."}, {"q": "Which RL sub-element specifies what is good in the LONG RUN?", "opts": ["Reward signal", "Value function", "Action space", "Step-size parameter"], "ans": 1, "exp": "Rewards indicate immediate desirability; value functions predict total expected future reward over the long run."}, {"q": "In Tic-Tac-Toe, if V(S_t) = 0.5, V(S_{t+1}) = 1.0, and &alpha; = 0.2, what is the updated V(S_t)?", "opts": ["0.50", "0.60", "0.70", "1.00"], "ans": 1, "exp": "V(S_t) = 0.5 + 0.2 * (1.0 - 0.5) = 0.5 + 0.1 = 0.60."}, {"q": "If &alpha; = 0 in the Tic-Tac-Toe update rule, what happens?", "opts": ["The agent converges instantly", "The agent learns only from wins", "No learning happens; V(S_t) stays frozen", "The agent becomes model-based"], "ans": 2, "exp": "When &alpha; = 0, the update term &alpha;[V(S_{t+1}) - V(S_t)] is always 0."}, {"q": "A robot vacuum learns a cleaning route by bumping into walls and receiving cleanliness scores. Which paradigm is this?", "opts": ["Supervised learning", "Unsupervised learning", "Reinforcement learning", "Rule-based lookup"], "ans": 2, "exp": "Learning actions sequentially from environment interaction and evaluative feedback is RL."}, {"q": "In EC2 Sample Q1, Review has immediate expected reward 1.8 and Challenge has 1.0. Why can Challenge still be optimal overall?", "opts": ["Because Challenge has a higher delayed pass probability (0.75 vs 0.55)", "Because Review is non-stationary", "Because discounting makes delayed rewards larger", "Because supervised learning prefers challenges"], "ans": 0, "exp": "With a pass bonus of 10, Challenge yields 1.0 + 0.75(10) = 8.5 vs Review's 1.8 + 0.55(10) = 7.3."}, {"q": "Why is landing a drone on a moving ship modeled as an MDP instead of a Multi-Armed Bandit?", "opts": ["Because there are more than 2 actions", "Because thrust actions change the drone's state and affect future rewards", "Because rewards are binary", "Because the ship is stationary"], "ans": 1, "exp": "Actions influence subsequent states and future landing outcomes, violating the stateless single-step bandit assumption."}, {"q": "In the autonomous driving reward table, why is hitting a pedestrian assigned &minus;1000 while lane alignment is +4?", "opts": ["To ensure catastrophic safety failures dominate all positive short-term gains", "To make rewards sum to zero", "To encourage exploration", "To speed up matrix inversion"], "ans": 0, "exp": "Large negative penalties prevent the agent from trading off safety for small speed/alignment bonuses."}, {"q": "Which of the following is a Model-Based RL system in the OpenAI RL taxonomy?", "opts": ["DQN", "PPO", "AlphaZero (MCTS with known game rules)", "REINFORCE"], "ans": 2, "exp": "AlphaZero plans using a known model of the game rules via Monte Carlo Tree Search."}];
+
+(function() {
+  const PAGE_KEY = document.body.getAttribute('data-page-key') || 'drl_page';
+  function lsGet(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch(e) { return def; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+
+  // Theme
+  const savedTheme = lsGet('drl_theme', 'light');
+  if (savedTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  const themeBtn = document.getElementById('themeToggle');
+  function syncThemeBtn() {
+    if (!themeBtn) return;
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    themeBtn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+  }
+  syncThemeBtn();
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      lsSet('drl_theme', next);
+      syncThemeBtn();
+    });
+  }
+
+  // Mobile sidebar
+  const menuBtn = document.getElementById('menuToggle');
+  const sidebar = document.getElementById('sidebar');
+  if (menuBtn && sidebar) {
+    menuBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+    sidebar.querySelectorAll('a').forEach(a => a.addEventListener('click', () => sidebar.classList.remove('open')));
+  }
+
+  // Live search
+  const searchInput = document.getElementById('liveSearch');
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      document.querySelectorAll('.section-card').forEach(sec => {
+        if (!q || sec.textContent.toLowerCase().includes(q)) sec.classList.remove('hidden-by-search');
+        else sec.classList.add('hidden-by-search');
+      });
+    });
+  }
+
+  // Progress tracking
+  const doneMap = lsGet('drl_done_' + PAGE_KEY, {});
+  function updateProgress() {
+    const secs = Array.from(document.querySelectorAll('.section-card[id]'));
+    if (!secs.length) return;
+    let count = 0;
+    secs.forEach(s => {
+      const id = s.id;
+      const isDone = !!doneMap[id];
+      if (isDone) count++;
+      const btn = s.querySelector('.done-btn');
+      if (btn) {
+        btn.classList.toggle('is-done', isDone);
+        btn.textContent = isDone ? 'Completed' : 'Mark Done';
+      }
+      const nav = document.querySelector('.nav-link[href="#' + id + '"]');
+      if (nav) nav.classList.toggle('done', isDone);
+    });
+    const pct = Math.round((count / secs.length) * 100);
+    const lbl = document.getElementById('progressLabel');
+    const bar = document.getElementById('progressBar');
+    if (lbl) lbl.textContent = pct + '%';
+    if (bar) bar.style.width = pct + '%';
+  }
+  document.querySelectorAll('.done-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-sec');
+      doneMap[id] = !doneMap[id];
+      lsSet('drl_done_' + PAGE_KEY, doneMap);
+      updateProgress();
+    });
+  });
+  updateProgress();
+
+  // Toggleable QA answers
+  document.querySelectorAll('.toggle-ans-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.getAttribute('data-target'));
+      if (!target) return;
+      const open = target.classList.toggle('open');
+      btn.textContent = open ? 'Hide Model Answer' : 'Show Model Answer';
+    });
+  });
+
+})();
+
+
+(function() {
+  // Flashcards engine
+  const fcRoot = document.getElementById('flashcardApp');
+  if (fcRoot && window.FLASHCARDS && window.FLASHCARDS.length) {
+    let cards = window.FLASHCARDS.slice();
+    let idx = 0;
+    const cardEl = document.getElementById('fcCard');
+    const qEl = document.getElementById('fcFront');
+    const aEl = document.getElementById('fcBack');
+    const cEl = document.getElementById('fcCounter');
+    function renderCard() {
+      cardEl.classList.remove('flipped');
+      qEl.innerHTML = cards[idx].q;
+      aEl.innerHTML = cards[idx].a;
+      cEl.textContent = 'Card ' + (idx + 1) + ' of ' + cards.length;
+    }
+    cardEl.addEventListener('click', () => cardEl.classList.toggle('flipped'));
+    document.getElementById('fcFlip').addEventListener('click', () => cardEl.classList.toggle('flipped'));
+    document.getElementById('fcPrev').addEventListener('click', () => { idx = (idx - 1 + cards.length) % cards.length; renderCard(); });
+    document.getElementById('fcNext').addEventListener('click', () => { idx = (idx + 1) % cards.length; renderCard(); });
+    document.getElementById('fcShuffle').addEventListener('click', () => {
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
+      idx = 0; renderCard();
+    });
+    renderCard();
+  }
+
+})();
+
+
+(function() {
+  // Quiz engine
+  const quizRoot = document.getElementById('quizApp');
+  if (quizRoot && window.QUIZ_DATA && window.QUIZ_DATA.length) {
+    let score = 0, answered = {};
+    const scoreEl = document.getElementById('quizScore');
+    function renderQuiz() {
+      score = 0; answered = {};
+      if (scoreEl) scoreEl.textContent = 'Score: 0 / ' + window.QUIZ_DATA.length;
+      quizRoot.innerHTML = window.QUIZ_DATA.map((item, qi) => `
+        <div class="quiz-q" data-qi="${qi}">
+          <div style="font-weight:700;margin-bottom:8px;">Q${qi+1}. ${item.q}</div>
+          ${item.opts.map((o, oi) => `<button type="button" class="quiz-opt" data-qi="${qi}" data-oi="${oi}">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')}
+          <div class="quiz-exp" id="qexp_${qi}"><strong>Explanation:</strong> ${item.exp}</div>
+        </div>
+      `).join('');
+      quizRoot.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qi = Number(btn.getAttribute('data-qi'));
+          const oi = Number(btn.getAttribute('data-oi'));
+          if (answered[qi] !== undefined) return;
+          answered[qi] = oi;
+          const correctIdx = window.QUIZ_DATA[qi].ans;
+          const box = btn.closest('.quiz-q');
+          box.querySelectorAll('.quiz-opt').forEach((b, i) => {
+            if (i === correctIdx) b.classList.add('correct');
+            else if (i === oi) b.classList.add('wrong');
+          });
+          if (oi === correctIdx) score++;
+          if (scoreEl) scoreEl.textContent = 'Score: ' + score + ' / ' + window.QUIZ_DATA.length;
+          const exp = document.getElementById('qexp_' + qi);
+          if (exp) exp.classList.add('show');
+        });
+      });
+    }
+    const resetBtn = document.getElementById('quizReset');
+    if (resetBtn) resetBtn.addEventListener('click', renderQuiz);
+    renderQuiz();
+  }
+})();
+
+
+(function() {
+  // Lab 1A
+  const scenarios = [
+    { txt: "1. Classifying emails as Spam/Not Spam using 50,000 labeled examples", ans: "Supervised" },
+    { txt: "2. Grouping e-commerce shoppers into personas with no labels", ans: "Unsupervised" },
+    { txt: "3. Teaching a chess bot to win by playing millions of self-play games", ans: "RL" },
+    { txt: "4. Tuning traffic lights in real time to minimize city-wide congestion", ans: "RL" },
+    { txt: "5. Predicting house prices from square footage and historical sale prices", ans: "Supervised" },
+    { txt: "6. Compressing 100 sensor readings into 3 principal components (PCA)", ans: "Unsupervised" }
+  ];
+  const l1a = document.getElementById('lab1a');
+  if (l1a) {
+    l1a.innerHTML = scenarios.map((s, i) => `
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:13.5px;flex:1;min-width:220px;">${s.txt}</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          ${['Supervised','Unsupervised','RL'].map(opt => `<button type="button" class="btn sm sec l1a-btn" data-i="${i}" data-opt="${opt}">${opt}</button>`).join('')}
+          <span id="l1a_fb_${i}" style="font-size:12px;font-weight:700;min-width:70px;"></span>
+        </div>
+      </div>
+    `).join('');
+    l1a.querySelectorAll('.l1a-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const i = Number(b.getAttribute('data-i'));
+        const opt = b.getAttribute('data-opt');
+        const fb = document.getElementById('l1a_fb_' + i);
+        if (opt === scenarios[i].ans) { fb.textContent = 'Correct!'; fb.style.color = 'var(--success)'; }
+        else { fb.textContent = 'Try again'; fb.style.color = 'var(--danger)'; }
+      });
+    });
+  }
+
+  // Lab 1B
+  function upd1b() {
+    const v0 = parseFloat(document.getElementById('l1b_v0').value);
+    const v1 = parseFloat(document.getElementById('l1b_v1').value);
+    const a = parseFloat(document.getElementById('l1b_a').value);
+    document.getElementById('l1b_v0_val').textContent = v0.toFixed(2);
+    document.getElementById('l1b_v1_val').textContent = v1.toFixed(2);
+    document.getElementById('l1b_a_val').textContent = a.toFixed(2);
+    let cur = v0;
+    let lines = ['Start: V(S_t) = ' + cur.toFixed(4)];
+    for (let k = 1; k <= 5; k++) {
+      const next = cur + a * (v1 - cur);
+      lines.push('Update ' + k + ': ' + cur.toFixed(4) + ' + ' + a.toFixed(2) + ' * (' + v1.toFixed(2) + ' - ' + cur.toFixed(4) + ') = ' + next.toFixed(4));
+      cur = next;
+    }
+    let note = a === 0 ? 'Warning: alpha=0 means ZERO learning!' : (a === 1 ? 'Note: alpha=1 jumps instantly to V(S_{t+1}) (forgets past!).' : 'Smoothly converges toward ' + v1.toFixed(2) + '.');
+    lines.push('-> ' + note);
+    document.getElementById('lab1b_out').textContent = lines.join('\n');
+  }
+  ['l1b_v0','l1b_v1','l1b_a'].forEach(id => document.getElementById(id).addEventListener('input', upd1b));
+  upd1b();
+
+  // Lab 1C
+  function upd1c() {
+    const B = parseFloat(document.getElementById('l1c_b').value);
+    document.getElementById('l1c_b_val').textContent = B.toFixed(1);
+    const eRev = 1.8 + 0.55 * B;
+    const eChal = 1.0 + 0.75 * B;
+    const winner = Math.abs(eChal - eRev) < 1e-9 ? 'TIE! (Break-even B = 4)' : (eChal > eRev ? 'Challenge Wins!' : 'Review Wins!');
+    document.getElementById('lab1c_out').innerHTML = `
+      <div class="grid-2">
+        <div class="mini-card"><h4>Review Expected Return</h4><div style="font-size:22px;font-weight:800;">${eRev.toFixed(2)}</div><div style="font-size:12px;color:var(--muted);">1.8 + 0.55 &times; ${B.toFixed(1)}</div></div>
+        <div class="mini-card"><h4>Challenge Expected Return</h4><div style="font-size:22px;font-weight:800;">${eChal.toFixed(2)}</div><div style="font-size:12px;color:var(--muted);">1.0 + 0.75 &times; ${B.toFixed(1)}</div></div>
+      </div>
+      <div class="callout ${eChal >= eRev ? 'tip' : 'warn'}"><strong>Decision:</strong> ${winner} (Challenge beats Review whenever B &gt; 4.0)</div>
+    `;
+  }
+  document.getElementById('l1c_b').addEventListener('input', upd1c);
+  upd1c();
+})();
+
+</script>
+
+<div id="bundleDock" style="position:fixed;right:16px;bottom:16px;z-index:999;font-family:inherit;">
+  <div id="dockDrawer" style="display:none;position:absolute;right:0;bottom:48px;width:265px;max-height:65vh;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px;box-shadow:var(--shadow);">
+    <a href="index.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--primary);font-weight:800;font-size:12.5px;border-bottom:1px solid var(--border);margin-bottom:4px;">Home Hub (index.html)</a>
+    <a href="00_Course_Overview.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">00 • Course Overview & Roadmap</a><a href="01_Unit_1_Intro_to_RL.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;background:var(--primary-soft);font-weight:700;">01 • Unit 1: Intro to RL</a><a href="02_Unit_2_Multi_Armed_Bandits.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">02 • Unit 2: Multi-Armed Bandits</a><a href="03_Unit_3_Finite_MDPs.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">03 • Unit 3: Finite MDPs</a><a href="04_Unit_4_Dynamic_Programming.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">04 • Unit 4: Dynamic Programming</a><a href="05_Unit_5_Monte_Carlo_Methods.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">05 • Unit 5: Monte Carlo Methods</a><a href="06_PYQ_Practice.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">06 • PYQ & Practice Bank (42 Qs)</a><a href="07_Final_Revision.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">07 • Night-Before Formula Sheet</a><a href="08_Mock_Examination.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">08 • Timed 30-Mark Mock Exam</a><a href="09_Coverage_Audit.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">09 • 100% Coverage Audit</a>
+  </div>
+  <div style="display:flex;gap:6px;background:var(--surface);border:1px solid var(--border);padding:6px;border-radius:999px;box-shadow:var(--shadow);">
+    <a href="00_Course_Overview.html" style="padding:6px 10px;border-radius:999px;text-decoration:none;color:var(--text);font-size:12px;font-weight:700;background:var(--bg);">&larr; Prev</a>
+    <button type="button" id="dockToggle" style="padding:6px 11px;border-radius:999px;border:none;background:var(--primary);color:#fff;font-size:12px;font-weight:700;cursor:pointer;">All Modules</button>
+    <a href="02_Unit_2_Multi_Armed_Bandits.html" style="padding:6px 10px;border-radius:999px;text-decoration:none;color:var(--text);font-size:12px;font-weight:700;background:var(--bg);">Next &rarr;</a>
+  </div>
+</div>
+<script>document.getElementById('dockToggle').addEventListener('click',function(){var d=document.getElementById('dockDrawer');d.style.display=d.style.display==='block'?'none':'block';});</script>
+</body>
+</html>

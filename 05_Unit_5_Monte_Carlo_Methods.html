@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 5: Monte Carlo Methods — AIMLCZG512 DRL</title>
+<style>
+:root {
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --surface-2: #eef2ff;
+  --text: #0f172a;
+  --muted: #475569;
+  --border: #e2e8f0;
+  --primary: #4f46e5;
+  --primary-soft: rgba(79,70,229,0.10);
+  --accent: #0d9488;
+  --accent-soft: rgba(13,148,136,0.10);
+  --warn: #d97706;
+  --warn-soft: rgba(217,119,6,0.12);
+  --danger: #dc2626;
+  --danger-soft: rgba(220,38,38,0.10);
+  --success: #059669;
+  --success-soft: rgba(5,150,105,0.12);
+  --formula-bg: #0f172a;
+  --formula-text: #f8fafc;
+  --shadow: 0 4px 20px rgba(15,23,42,0.06);
+  --radius: 14px;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #273449;
+  --primary: #818cf8;
+  --primary-soft: rgba(129,140,248,0.16);
+  --accent: #2dd4bf;
+  --accent-soft: rgba(45,212,191,0.14);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251,191,36,0.15);
+  --danger: #f87171;
+  --danger-soft: rgba(248,113,113,0.15);
+  --success: #34d399;
+  --success-soft: rgba(52,211,153,0.15);
+  --formula-bg: #020617;
+  --formula-text: #e2e8f0;
+  --shadow: 0 6px 24px rgba(0,0,0,0.45);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 90;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.menu-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface-2);
+  color: var(--text); cursor: pointer; font-size: 18px;
+}
+.brand { font-weight: 800; font-size: 15px; color: var(--primary); letter-spacing: -0.2px; }
+.brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
+.search-wrap { flex: 1; min-width: 180px; max-width: 360px; position: relative; }
+.search-wrap input {
+  width: 100%; padding: 8px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  font-size: 13px; outline: none;
+}
+.search-wrap input:focus { border-color: var(--primary); }
+.progress-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 999px;
+  background: var(--primary-soft); color: var(--primary);
+  font-size: 12px; font-weight: 700;
+}
+.pbar-mini { width: 70px; height: 7px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.pbar-mini > span { display: block; height: 100%; background: var(--primary); width: 0%; transition: width .3s; }
+.theme-btn {
+  padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 600;
+}
+.layout { display: flex; min-height: calc(100vh - 60px); }
+.sidebar {
+  width: 270px; flex-shrink: 0;
+  background: var(--surface); border-right: 1px solid var(--border);
+  padding: 18px 14px; position: sticky; top: 60px; height: calc(100vh - 60px);
+  overflow-y: auto; transition: transform .25s ease;
+}
+.sidebar h4 {
+  margin: 0 0 10px; font-size: 11px; text-transform: uppercase;
+  letter-spacing: 0.8px; color: var(--muted);
+}
+.nav-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; margin-bottom: 4px; border-radius: 9px;
+  color: var(--text); text-decoration: none; font-size: 13px; font-weight: 500;
+  border: 1px solid transparent; transition: all .15s;
+}
+.nav-link:hover { background: var(--primary-soft); color: var(--primary); }
+.nav-link .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; }
+.nav-link.done .dot { background: var(--success); border-color: var(--success); }
+.main {
+  flex: 1; min-width: 0; padding: 24px clamp(14px, 3vw, 40px) 80px;
+  max-width: 1040px; margin: 0 auto;
+}
+.hero {
+  background: linear-gradient(135deg, #4f46e5 0%, #0d9488 100%);
+  color: #ffffff; border-radius: 18px; padding: 28px 26px; margin-bottom: 24px;
+  box-shadow: 0 12px 30px rgba(79,70,229,0.22);
+}
+.hero .badge {
+  display: inline-block; padding: 4px 10px; border-radius: 999px;
+  background: rgba(255,255,255,0.20); font-size: 12px; font-weight: 700; margin-bottom: 10px;
+}
+.hero h1 { margin: 0 0 8px; font-size: clamp(22px, 3.2vw, 32px); line-height: 1.2; }
+.hero p { margin: 0; opacity: 0.94; font-size: 15px; max-width: 760px; }
+.section-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px 22px; margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+.sec-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.sec-head h2 { margin: 0; font-size: clamp(18px, 2.2vw, 22px); color: var(--text); }
+.done-btn {
+  padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.done-btn.is-done { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+.callout {
+  border-radius: 12px; padding: 14px 16px; margin: 14px 0;
+  border-left: 4px solid var(--primary); background: var(--primary-soft);
+}
+.callout.analogy { border-left-color: #ec4899; background: rgba(236,72,153,0.09); }
+.callout.tip { border-left-color: var(--accent); background: var(--accent-soft); }
+.callout.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.callout.danger { border-left-color: var(--danger); background: var(--danger-soft); }
+.callout strong.label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+.formula-box {
+  background: var(--formula-bg); color: var(--formula-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  padding: 14px 18px; border-radius: 12px; margin: 12px 0;
+  overflow-x: auto; font-size: 14px; line-height: 1.7;
+  border: 1px solid rgba(148,163,184,0.22);
+}
+.formula-box .f-title { color: #93c5fd; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; font-family: inherit; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 14px 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 14px 0; }
+.mini-card {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+}
+.mini-card h4 { margin: 0 0 6px; font-size: 15px; color: var(--primary); }
+.table-wrap { overflow-x: auto; margin: 14px 0; border-radius: 10px; border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--surface-2); font-weight: 700; color: var(--text); }
+tr:last-child td { border-bottom: none; }
+.tag {
+  display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  vertical-align: middle; margin-right: 4px;
+}
+.tag-pyq { background: var(--danger-soft); color: var(--danger); }
+.tag-practice { background: var(--accent-soft); color: var(--accent); }
+.tag-mock { background: var(--warn-soft); color: var(--warn); }
+.tag-ok { background: var(--success-soft); color: var(--success); }
+.tag-unit { background: var(--primary-soft); color: var(--primary); }
+.svg-wrap {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px; margin: 14px 0; text-align: center; overflow-x: auto;
+}
+.svg-wrap svg { max-width: 100%; height: auto; display: inline-block; }
+.lab-box {
+  background: var(--bg); border: 2px solid var(--primary); border-radius: 14px;
+  padding: 18px; margin: 16px 0;
+}
+.lab-box h3 { margin: 0 0 6px; color: var(--primary); font-size: 17px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0; }
+.ctrl { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; min-width: 130px; }
+.ctrl input[type="range"] { accent-color: var(--primary); cursor: pointer; }
+.ctrl input[type="number"], .ctrl select {
+  padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: 13px;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 9px; border: 1px solid transparent;
+  background: var(--primary); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+}
+.btn:hover { opacity: 0.92; }
+.btn.sec { background: var(--surface); color: var(--text); border-color: var(--border); }
+.btn.acc { background: var(--accent); color: #fff; }
+.btn.warn { background: var(--warn); color: #fff; }
+.btn.sm { padding: 5px 10px; font-size: 12px; }
+.qa-item {
+  border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  margin-bottom: 12px; background: var(--bg);
+}
+.qa-ans {
+  display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border);
+}
+.qa-ans.open { display: block; }
+/* Flashcards */
+.fc-stage { perspective: 1000px; max-width: 620px; margin: 14px auto; }
+.fc-card {
+  position: relative; width: 100%; min-height: 190px; cursor: pointer;
+  transform-style: preserve-3d; transition: transform .45s;
+}
+.fc-card.flipped { transform: rotateY(180deg); }
+.fc-face {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  border-radius: 14px; padding: 22px; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; text-align: center;
+  border: 2px solid var(--primary); background: var(--surface);
+}
+.fc-back { transform: rotateY(180deg); background: var(--surface-2); border-color: var(--accent); }
+.fc-controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+/* Quiz */
+.quiz-q { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; background: var(--bg); }
+.quiz-opt {
+  display: block; width: 100%; text-align: left; padding: 9px 12px; margin: 6px 0;
+  border-radius: 9px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); cursor: pointer; font-size: 13.5px;
+}
+.quiz-opt:hover { border-color: var(--primary); }
+.quiz-opt.correct { background: var(--success-soft); border-color: var(--success); color: var(--success); font-weight: 700; }
+.quiz-opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); font-weight: 700; }
+.quiz-exp { display: none; margin-top: 8px; font-size: 13px; padding: 10px; border-radius: 8px; background: var(--surface-2); }
+.quiz-exp.show { display: block; }
+.hidden-by-search { display: none !important; }
+@media (max-width: 860px) {
+  .sidebar {
+    position: fixed; left: 0; top: 60px; z-index: 85;
+    transform: translateX(-105%); box-shadow: var(--shadow);
+  }
+  .sidebar.open { transform: translateX(0); }
+}
+</style>
+</head>
+<body data-page-key="u5_mc">
+<header class="topbar">
+  <button type="button" class="menu-btn" id="menuToggle" aria-label="Toggle menu">&#9776;</button>
+  <div class="brand">AIMLCZG512 DRL<small>Unit 05 • Guaranteed MC &amp; IS Q</small></div>
+  <div class="search-wrap"><input type="search" id="liveSearch" placeholder="Search concepts, formulas, PYQs..."></div>
+  <div class="progress-pill"><span>Progress</span><div class="pbar-mini"><span id="progressBar"></span></div><span id="progressLabel">0%</span></div>
+  <button type="button" class="theme-btn" id="themeToggle">Dark Mode</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <h4>On This Page</h4>
+    <a class="nav-link" href="#pred"><span>1. First-Visit vs Every-Visit</span><span class="dot"></span></a>
+<a class="nav-link" href="#control"><span>2. ES & On-Policy ε-Soft Control</span><span class="dot"></span></a>
+<a class="nav-link" href="#offpolicy"><span>3. Off-Policy & Importance Sampling</span><span class="dot"></span></a>
+<a class="nav-link" href="#labs"><span>4. Interactive Labs (3)</span><span class="dot"></span></a>
+<a class="nav-link" href="#pyqs"><span>5. Unit 5 PYQs & Samples</span><span class="dot"></span></a>
+<a class="nav-link" href="#flashcards"><span>6. Flashcards</span><span class="dot"></span></a>
+<a class="nav-link" href="#quiz"><span>7. 10-Q Mastery Quiz</span><span class="dot"></span></a>
+<a class="nav-link" href="#audit"><span>8. Coverage Audit</span><span class="dot"></span></a>
+  </aside>
+  <main class="main">
+    <section class="hero">
+      <div class="badge">Unit 05 • Guaranteed MC &amp; IS Q</div>
+      <h1>Unit 5: Monte Carlo Methods</h1>
+      <p>Sutton & Barto Chapter 5 • Master First-Visit vs Every-Visit MC, Exploring Starts, On-Policy ε-Soft Control, Coverage, and Ordinary vs Weighted Importance Sampling.</p>
+    </section>
+    
+<section class="section-card" id="pred">
+  <div class="sec-head">
+    <h2>1. Monte Carlo Prediction: First-Visit vs. Every-Visit (TB Sec 5.1)</h2>
+    <button type="button" class="done-btn" data-sec="pred">Mark Done</button>
+  </div>
+  
+<div class="callout analogy">
+  <strong class="label">Real-Life Analogy — Learning Without a Map (Tourist vs. Delivery Rider)</strong>
+  Don't know the transition probabilities <code>p(s',r|s,a)</code>? No problem! <strong>Monte Carlo (MC)</strong> methods are <strong>model-free</strong>: just run complete episodes from start to finish, compute the actual return <em>G<sub>t</sub></em> observed after visiting state <em>s</em>, and average those returns!<br>
+  &bull; <strong>First-Visit MC (Tourist):</strong> Counts only the <em>first</em> time you visit state <em>s</em> in each episode.<br>
+  &bull; <strong>Every-Visit MC (Food Delivery Rider):</strong> Counts <em>every</em> time you pass through state <em>s</em> in an episode.
+</div>
+<div class="grid-2">
+  <div class="mini-card">
+    <h4>DP vs. Monte Carlo</h4>
+    <p><strong>DP:</strong> Needs full model, <em>bootstraps</em> (updates estimates from other estimates), wide 1-step backup.<br><strong>MC:</strong> Model-free, <em>no bootstrapping</em> (uses complete episode returns), deep single-trajectory backup; requires <strong>episodic tasks</strong>.</p>
+  </div>
+  <div class="mini-card">
+    <h4>Lecture Ex-1 (Peter Bod&iacute;k) &amp; Bias</h4>
+    <p>Returns for state <em>s</em> across 4 episodes: 2, 1, &minus;5, 4 &rArr; <code>V(s) = (2+1&minus;5+4)/4 = <strong>0.5</strong></code>.<br><strong>First-Visit</strong> is <em>unbiased</em> (independent samples); <strong>Every-Visit</strong> has slight finite-sample bias (correlated within episode) but is consistent and often lower MSE!</p>
+  </div>
+</div>
+<div class="callout danger">
+  <strong class="label">Top Exam Bug — Backward Scan First-Visit Trap (Sample Q20!)</strong>
+  When computing returns backwards (<code>t = T&minus;1, T&minus;2, &hellip;, 0</code>), the <em>first</em> occurrence of state A you hit going backwards is actually the <strong>LAST</strong> visit in time! For First-Visit MC, you MUST check whether <code>S_t</code> appeared earlier in <code>S_0, &hellip;, S_(t&minus;1)</code> (keep the earliest chronological visit, e.g., t=0, NOT t=2!).
+</div>
+
+</section>
+
+<section class="section-card" id="control">
+  <div class="sec-head">
+    <h2>2. MC Action Values, Exploring Starts &amp; On-Policy &epsilon;-Soft Control (TB Sec 5.2–5.4)</h2>
+    <button type="button" class="done-btn" data-sec="control">Mark Done</button>
+  </div>
+  
+<p>Without a model, state values <em>V(s)</em> alone aren't enough to pick actions—you need <strong>action values Q(s, a)</strong>! And to estimate all actions, you must maintain exploration:</p>
+<ul>
+  <li><strong>Exploring Starts (MC ES):</strong> Assume every <code>(s, a)</code> pair has nonzero probability of being the starting pair of an episode. Impractical in real life (you can't teleport a self-driving car into every dangerous state!).</li>
+  <li><strong>Local Optimum Trap (Lecture u,w,x,y,z grid):</strong> Without ongoing exploration, a greedy policy gets stuck forever on a suboptimal action and never discovers a better path.</li>
+  <li><strong>On-Policy First-Visit &epsilon;-Soft MC Control (TB Sec 5.4):</strong> Keep the policy &epsilon;-soft so every action always has probability at least <code>&epsilon; / |A(s)|</code>:</li>
+</ul>
+<div class="formula-box">
+  <div class="f-title">&epsilon;-Greedy Policy Improvement (Inside On-Policy MC Control)</div>
+  &pi;(a | s) = 1 &minus; &epsilon; + (&epsilon; / |A(s)|) &nbsp;&nbsp; if a = A* = argmax_a Q(s,a)<br>
+  &pi;(a | s) = &epsilon; / |A(s)| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; for all other actions a &ne; A*
+</div>
+<div class="callout tip">
+  <strong class="label">Lecture Worked Examples (Session 5 Numerical &amp; Session 6b)</strong>
+  <strong>Pirate/Treasure 1D Grid:</strong> Cliff w=&minus;100, Treasure z=+10, &gamma;=0.9—&epsilon;-soft control explores safely to find the treasure path.<br>
+  <strong>Race Car 3-Episode On-Policy MC (&epsilon;=0.2, &gamma;=0.6):</strong> Compute backward returns per episode, average first-visit (s,a) returns into Q(s,a), and set greedy action probability to <code>1 &minus; 0.2 + 0.2/2 = 0.9</code> and non-greedy to <code>0.1</code>!
+</div>
+
+</section>
+
+<section class="section-card" id="offpolicy">
+  <div class="sec-head">
+    <h2>3. Off-Policy MC &amp; Importance Sampling (TB Sec 5.5–5.7)</h2>
+    <button type="button" class="done-btn" data-sec="offpolicy">Mark Done</button>
+  </div>
+  
+<p>How can we learn the <strong>optimal deterministic policy &pi;</strong> (target policy) while exploring freely with a different exploratory <strong>behavior policy <em>b</em></strong>? Use <strong>Off-Policy MC with Importance Sampling</strong>!</p>
+<div class="callout warn">
+  <strong class="label">Mandatory Assumption: Coverage (Support) Condition</strong>
+  Every action taken by the target policy &pi; must also be taken (at least occasionally) by the behavior policy <em>b</em>:<br>
+  <strong>&pi;(a | s) &gt; 0 &nbsp;&rArr;&nbsp; b(a | s) &gt; 0</strong>. &nbsp; If b(a|s) = 0 where &pi;(a|s) &gt; 0, we divide by zero and can never learn about &pi;!
+</div>
+<div class="formula-box">
+  <div class="f-title">Importance Sampling Ratio &rho; (Notice Environment Dynamics Cancel Out!)</div>
+  &rho;_(t : T&minus;1) = &Pi;_(k = t..T&minus;1) [ &pi;(A_k | S_k) / b(A_k | S_k) ]
+</div>
+<div class="formula-box">
+  <div class="f-title">Ordinary IS (OIS) vs. Weighted IS (WIS) — Memorize Both!</div>
+  <strong>Ordinary IS:</strong> &nbsp; V_OIS(s) = [ &Sigma; &rho;_i G_i ] / N &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (Unbiased, but can have HUGE / infinite variance!)<br>
+  <strong>Weighted IS:</strong> &nbsp; V_WIS(s) = [ &Sigma; &rho;_i G_i ] / [ &Sigma; &rho;_i ] &nbsp;&nbsp; (Biased for small N, bias&rarr;0, dramatically LOWER variance!)<br>
+  <strong>Incremental WIS:</strong> &nbsp; C &larr; C + W; &nbsp; Q &larr; Q + (W / C) &middot; [ G &minus; Q ]
+</div>
+<p><strong>Lecture Dramatic Example (Session 6b):</strong> If a single episode has &rho; = 3.96 and return G = 10, <strong>Ordinary IS</strong> estimates <code>3.96 &times; 10 / 1 = <strong>39.6</strong></code> (wildly outside possible returns!), whereas <strong>Weighted IS</strong> gives <code>(3.96 &times; 10) / 3.96 = <strong>10.0</strong></code>! That's why Blackjack MSE plots show WIS crushing OIS in practice.</p>
+<p><strong>Off-Policy MC Control Stopping Rule (TB Sec 5.7, Sample Q25):</strong> Working backwards from <code>t = T&minus;1</code> with deterministic greedy &pi;: update <code>C(S_t,A_t)</code> and <code>Q(S_t,A_t)</code> <em>first</em>, then set <code>&pi;(S_t) = argmax_a Q(S_t,a)</code>. If <code>A_t &ne; &pi;(S_t)</code>, <strong>STOP the inner loop immediately</strong> because <code>W</code> becomes 0 for all earlier steps! (Wait: the update at <code>t</code> itself <em>stands</em> because <code>q(S_t, A_t)</code> conditions on taking <code>A_t</code>!)</p>
+
+</section>
+
+<section class="section-card" id="labs">
+  <div class="sec-head">
+    <h2>4. Interactive Labs — Master Monte Carlo &amp; Importance Sampling</h2>
+    <button type="button" class="done-btn" data-sec="labs">Mark Done</button>
+  </div>
+  
+<div class="lab-box">
+  <h3>Lab 5A: First-Visit vs. Every-Visit MC Simulator (EC2 Set 1 Q4 Preloaded!)</h3>
+  <p>Preloaded with the <strong>Self-Driving Car PYQ (EC2 Set 1 Q4)</strong>! Slide <strong>&gamma;</strong> or switch to <strong>Sample Q20</strong> to watch backward returns and First-Visit vs Every-Visit estimates update live.</p>
+  <div class="controls">
+    <button type="button" class="btn sm" id="l5a_p1">Load EC2 Set 1 Q4 (Self-Driving Car)</button>
+    <button type="button" class="btn sm acc" id="l5a_p2">Load Sample Q20 (A-B-A)</button>
+    <label class="ctrl">Discount &gamma;: <span id="l5a_g_val">0.80</span><input type="range" id="l5a_g" min="0.1" max="1.0" step="0.05" value="0.8"></label>
+  </div>
+  <div id="l5a_out"></div>
+</div>
+
+<div class="lab-box">
+  <h3>Lab 5B: Off-Policy Importance Sampling Lab (EC3 Set 1 &amp; Set 2 Q3 Preloaded!)</h3>
+  <p>Compare <strong>Ordinary IS</strong> vs <strong>Weighted IS</strong> on real BITS exam episodes—including how a <strong>zero-weight episode (&rho;=0)</strong> pulls down Ordinary IS while Weighted IS ignores it!</p>
+  <div class="controls">
+    <button type="button" class="btn sm" id="l5b_p1">Load EC3 Set 1 Q3 (Adaptive Platform)</button>
+    <button type="button" class="btn sm acc" id="l5b_p2">Load EC3 Set 2 Q3 (Zero-Weight Episode!)</button>
+  </div>
+  <div id="l5b_out"></div>
+</div>
+
+<div class="lab-box">
+  <h3>Lab 5C: On-Policy &epsilon;-Soft Policy Improvement Updater</h3>
+  <p>Adjust action values <code>Q(S,a), Q(S,b), Q(S,c)</code> and <strong>&epsilon;</strong> to see the exact updated &epsilon;-soft probabilities and expected policy value.</p>
+  <div class="controls">
+    <label class="ctrl">Q(S,a):<input type="number" id="l5c_qa" value="4" step="0.5"></label>
+    <label class="ctrl">Q(S,b):<input type="number" id="l5c_qb" value="6" step="0.5"></label>
+    <label class="ctrl">Q(S,c):<input type="number" id="l5c_qc" value="1" step="0.5"></label>
+    <label class="ctrl">&epsilon;: <span id="l5c_e_val">0.30</span><input type="range" id="l5c_e" min="0" max="0.9" step="0.05" value="0.3"></label>
+  </div>
+  <div id="l5c_out"></div>
+</div>
+
+</section>
+
+<section class="section-card" id="pyqs">
+  <div class="sec-head">
+    <h2>5. Unit 5 Verbatim PYQs &amp; Official Practice Questions</h2>
+    <button type="button" class="done-btn" data-sec="pyqs">Mark Done</button>
+  </div>
+  
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ — EC2 Set 1 Q4 (6 Marks)</span> <strong>Self-Driving Car — First-Visit vs Every-Visit MC (&gamma;=0.8)</strong></div>
+  <div><p>E1: S1, A1, &minus;10, S2, A2, &minus;20, S1, A3, &minus;30, T<br>E2: S1, A2, &minus;15, S2, A1, &minus;25, T<br>E3: S1, A3, &minus;5, S2, A2, &minus;10, S1, A1, &minus;20, S2, A3, &minus;30, T<br>(a) First-Visit MC V(S1), V(S2). [2M] (b) Every-Visit MC V(S1), V(S2). [2M] (c) Why DP is unsuitable here (&le;2 sentences). [2M]</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_u5p1">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_u5p1"><p><strong>Step 1 — Backward Returns (&gamma;=0.8):</strong><br>&bull; <strong>E1:</strong> G<sub>2</sub>(S1)=&minus;30; G<sub>1</sub>(S2)=&minus;20+0.8(&minus;30)=<strong>&minus;44</strong>; G<sub>0</sub>(S1)=&minus;10+0.8(&minus;44)=<strong>&minus;45.2</strong>.<br>&bull; <strong>E2:</strong> G<sub>1</sub>(S2)=<strong>&minus;25</strong>; G<sub>0</sub>(S1)=&minus;15+0.8(&minus;25)=<strong>&minus;35</strong>.<br>&bull; <strong>E3:</strong> G<sub>3</sub>(S2)=&minus;30; G<sub>2</sub>(S1)=&minus;20+0.8(&minus;30)=&minus;44; G<sub>1</sub>(S2)=&minus;10+0.8(&minus;44)=<strong>&minus;45.2</strong>; G<sub>0</sub>(S1)=&minus;5+0.8(&minus;45.2)=<strong>&minus;41.16</strong>.<br><strong>(a) First-Visit MC:</strong><br>V(S1) = (&minus;45.2 + (&minus;35) + (&minus;41.16)) / 3 = &minus;121.36 / 3 = <strong>&minus;40.453</strong>.<br>V(S2) = (&minus;44 + (&minus;25) + (&minus;45.2)) / 3 = &minus;114.2 / 3 = <strong>&minus;38.067</strong>.<br><strong>(b) Every-Visit MC:</strong><br>V(S1) = (&minus;45.2 &minus; 30 &minus; 35 &minus; 41.16 &minus; 44) / 5 = &minus;195.36 / 5 = <strong>&minus;39.072</strong>.<br>V(S2) = (&minus;44 &minus; 25 &minus; 45.2 &minus; 30) / 4 = &minus;144.2 / 4 = <strong>&minus;36.05</strong>.<br><strong>(c) Why DP is unsuitable:</strong> Dynamic Programming requires exact transition probabilities p(s',r|s,a) for every driving maneuver, which are unknown in stochastic real-world traffic and sensor conditions; MC learns directly from sampled driving episodes without needing a model.</p></div>
+</div>
+
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ — EC2 Set 2 Q4 (6 Marks)</span> <strong>News Recommendation — First-Visit MC &amp; &epsilon;-Soft Update (&gamma;=0.9)</strong></div>
+  <div><p>E1: T(+4)&rarr;R(+6)&rarr;T(+2)&rarr;R(+8)&rarr;Term; E2: R(+3)&rarr;T(+5)&rarr;T(+4)&rarr;Term; E3: T(+7)&rarr;R(+2)&rarr;R(+5)&rarr;Term.<br>(a) First-Visit MC V(T) and V(R). [2M] (b) &epsilon;-soft improvement (&epsilon;=0.2) new probabilities. [2M] (c) Two limitations of First-Visit MC vs DP. [2M]</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_u5p2">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_u5p2"><p><strong>(a) Backward Returns (&gamma;=0.9):</strong><br>&bull; E1: G<sub>3</sub>(R)=8; G<sub>2</sub>(T)=2+0.9(8)=9.2; G<sub>1</sub>(R)=6+0.9(9.2)=<strong>14.28</strong>; G<sub>0</sub>(T)=4+0.9(14.28)=<strong>16.852</strong>.<br>&bull; E2: G<sub>2</sub>(T)=4; G<sub>1</sub>(T)=5+0.9(4)=<strong>8.6</strong>; G<sub>0</sub>(R)=3+0.9(8.6)=<strong>10.74</strong>.<br>&bull; E3: G<sub>2</sub>(R)=5; G<sub>1</sub>(R)=2+0.9(5)=<strong>6.5</strong>; G<sub>0</sub>(T)=7+0.9(6.5)=<strong>12.85</strong>.<br>First-Visit: V(T) = (16.852+8.6+12.85)/3 = <strong>12.767</strong>; V(R) = (14.28+10.74+6.5)/3 = <strong>10.507</strong>.<br><strong>(b) &epsilon;-soft (&epsilon;=0.2, 2 choices):</strong> T has higher value (12.767 &gt; 10.507), so &pi;'(T) = 1 &minus; 0.2 + 0.2/2 = <strong>0.90</strong>, &pi;'(R) = 0.2/2 = <strong>0.10</strong>.<br><strong>(c) Two limitations vs DP:</strong> (1) Must wait until an episode terminates before updating (cannot handle continuing tasks); (2) High variance from full-episode returns and requires many sampled episodes to converge.</p></div>
+</div>
+
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ — EC3 Set 1 Q3(a,b) &amp; Set 2 Q3(a,b)</span> <strong>Off-Policy Monte Carlo Importance Sampling (OIS vs WIS)</strong></div>
+  <div><p><strong>EC3 Set 1 Q3:</strong> &pi;(a1|s1)=0.7, &pi;(a2|s1)=0.3, &pi;(a1|s2)=0.6; b(a1|s1)=0.5, b(a2|s1)=0.5, b(a1|s2)=0.4; &gamma;=0.9.<br>E1: &lt;s1,a1,2, s2,a1,5, s<sub>t</sub>&gt;; E2: &lt;s1,a2,1, s<sub>t</sub>&gt;. Compute &rho;, G, OIS, WIS.<br><strong>EC3 Set 2 Q3:</strong> &pi;(a1|s1)=1.0, &pi;(a2|s1)=0.0, &pi;(a2|s2)=0.6; b=0.5 everywhere; &gamma;=0.8.<br>E1: &lt;s1,a1,4, s2,a2,3, s<sub>t</sub>&gt;; E2: &lt;s1,a2,2, s<sub>t</sub>&gt;. Identify zero-weight episode and compare OIS vs WIS.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_u5p3">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_u5p3"><p><strong>EC3 Set 1 Q3:</strong><br>&bull; E1: G<sub>1</sub> = 2 + 0.9(5) = <strong>6.5</strong>; &rho;<sub>1</sub> = (0.7/0.5)&times;(0.6/0.4) = 1.4 &times; 1.5 = <strong>2.10</strong>; &rho;<sub>1</sub>G<sub>1</sub> = 13.65.<br>&bull; E2: G<sub>2</sub> = <strong>1.0</strong>; &rho;<sub>2</sub> = 0.3/0.5 = <strong>0.60</strong>; &rho;<sub>2</sub>G<sub>2</sub> = 0.60.<br>&bull; <strong>OIS</strong> = (13.65 + 0.60) / 2 = <strong>7.125</strong>. <strong>WIS</strong> = (13.65 + 0.60) / (2.10 + 0.60) = 14.25 / 2.70 = <strong>5.278</strong>. OIS has higher variance because unnormalized ratios can explode (and even exceed max return 6.5!).<br><strong>EC3 Set 2 Q3:</strong><br>&bull; E2 takes a<sub>2</sub> at s<sub>1</sub> where &pi;(a<sub>2</sub>|s<sub>1</sub>)=0 &rArr; <strong>&rho;<sub>2</sub> = 0</strong> (zero-weight episode!).<br>&bull; E1: G<sub>1</sub> = 4 + 0.8(3) = <strong>6.4</strong>; &rho;<sub>1</sub> = (1.0/0.5)&times;(0.6/0.5) = 2.0 &times; 1.2 = <strong>2.4</strong>; &rho;<sub>1</sub>G<sub>1</sub> = 15.36.<br>&bull; <strong>OIS</strong> = (15.36 + 0) / 2 = <strong>7.68</strong> (divides by N=2, counting E2 in denominator).<br>&bull; <strong>WIS</strong> = (15.36 + 0) / (2.4 + 0) = <strong>6.40</strong> (zero-weight episode drops out completely from both numerator and denominator!).</p></div>
+</div>
+
+</section>
+
+<section class="section-card" id="flashcards">
+  <div class="sec-head">
+    <h2>Interactive Flip Flashcards — Unit 5</h2>
+    <button type="button" class="done-btn" data-sec="flashcards">Mark Done</button>
+  </div>
+  
+<p>Click the card (or press <strong>Flip Card</strong>) to test your recall before peeking at the answer.</p>
+<div id="flashcardApp">
+  <div class="fc-stage">
+    <div class="fc-card" id="fcCard">
+      <div class="fc-face"><span class="tag tag-unit" style="margin-bottom:8px;">QUESTION</span><div id="fcFront" style="font-size:16px;font-weight:700;"></div></div>
+      <div class="fc-face fc-back"><span class="tag tag-ok" style="margin-bottom:8px;">ANSWER</span><div id="fcBack" style="font-size:14.5px;"></div></div>
+    </div>
+  </div>
+  <div class="fc-controls">
+    <button type="button" class="btn sec sm" id="fcPrev">&larr; Prev</button>
+    <button type="button" class="btn sm" id="fcFlip">Flip Card</button>
+    <button type="button" class="btn sec sm" id="fcNext">Next &rarr;</button>
+    <button type="button" class="btn acc sm" id="fcShuffle">Shuffle</button>
+  </div>
+  <div id="fcCounter" style="text-align:center;margin-top:8px;font-size:13px;color:var(--muted);font-weight:600;"></div>
+</div>
+
+</section>
+
+<section class="section-card" id="quiz">
+  <div class="sec-head">
+    <h2>10-Question Mastery Quiz — Unit 5</h2>
+    <button type="button" class="done-btn" data-sec="quiz">Mark Done</button>
+  </div>
+  
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+  <span id="quizScore" class="tag tag-unit" style="font-size:13px;padding:5px 12px;">Score: 0 / 10</span>
+  <button type="button" class="btn sm sec" id="quizReset">Reset Quiz</button>
+</div>
+<div id="quizApp"></div>
+
+</section>
+
+<section class="section-card" id="audit">
+  <div class="sec-head">
+    <h2>8. Source Coverage Audit — Unit 5</h2>
+    <button type="button" class="done-btn" data-sec="audit">Mark Done</button>
+  </div>
+  
+<div class="table-wrap"><table>
+  <thead><tr><th>Source Reference</th><th>Topic Covered</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>Session 6b (84 slides), Session 7 (86 slides), Session 8 PDF (87 pp)</td><td>Offline/Online, DP vs MC backups, Peter Bod&iacute;k Ex-1, 3&times;3 Grid Ex-2, First vs Every Visit analogies, Exploring Starts, Local Optimum trap, Pirate &epsilon;-soft, Coverage, OIS vs WIS (3.96&times;10), Blackjack MSE, Off-policy control</td><td><span class="tag tag-ok">VERIFIED</span></td></tr>
+    <tr><td>Session 5 Numerical / 6a (MC Section)</td><td>Race Car On-policy &epsilon;-soft MC (&epsilon;=0.2, &gamma;=0.6) &amp; Off-policy WIS/OIS 3-episode walkthrough</td><td><span class="tag tag-ok">VERIFIED</span></td></tr>
+    <tr><td>DRL EC2 Samples Q20–Q25 + EC2 S1/S2 Q4 + EC3 S1/S2 Q3a-b</td><td>All 6 MC sample problems + all 4 actual MC PYQs solved step by step</td><td><span class="tag tag-ok">VERIFIED</span></td></tr>
+  </tbody>
+</table></div>
+
+</section>
+
+  </main>
+</div>
+<script>
+window.FLASHCARDS = [{"q": "What are the two biggest differences between Dynamic Programming and Monte Carlo?", "a": "MC is <strong>model-free</strong> (learns from episodes, needs no p(s',r|s,a)) and <strong>does not bootstrap</strong> (uses full episode returns instead of next-state estimates)."}, {"q": "Difference between First-Visit MC and Every-Visit MC?", "a": "<strong>First-Visit</strong> averages returns only from the <em>first</em> chronological occurrence of s in each episode (unbiased); <strong>Every-Visit</strong> averages <em>every</em> visit in an episode."}, {"q": "Why must First-Visit MC check whether S_t appeared in S_0..S_{t-1} during a backward pass?", "a": "Because scanning backwards hits the <em>last</em> chronological visit first—without the check, you'd accidentally implement Last-Visit MC!"}, {"q": "Why does MC Control estimate Q(s,a) instead of V(s)?", "a": "Without a transition model p(s',r|s,a), V(s) alone cannot tell you which action leads to the best next state; Q(s,a) lets you pick <code>argmax_a Q(s,a)</code> directly."}, {"q": "What is the Coverage Condition in Off-Policy Monte Carlo?", "a": "<code>&pi;(a|s) &gt; 0 &rArr; b(a|s) &gt; 0</code>. Every action the target policy &pi; might take must have nonzero probability under behavior policy b."}, {"q": "Why do environment transition probabilities p(s'|s,a) vanish in the Importance Sampling ratio &rho;?", "a": "Because both &pi; and b interact with the <em>same</em> environment, so <code>&Pi; p(S_{k+1}|S_k,A_k)</code> cancels out between numerator and denominator!"}, {"q": "Compare Ordinary IS (OIS) vs Weighted IS (WIS) on bias and variance.", "a": "<strong>OIS:</strong> Unbiased, but potentially huge/infinite variance. <strong>WIS:</strong> Biased for finite N (bias &rarr; 0), but dramatically lower, bounded variance."}, {"q": "In Off-Policy MC Control (Sample Q25), why do we stop the backward loop when A_t &ne; &pi;(S_t)?", "a": "For a deterministic target policy &pi;, &pi;(A_t|S_t) = 0, so the importance weight W becomes 0 for all earlier steps—nothing earlier can be updated."}, {"q": "In Sample Q25, when A_t &ne; &pi;(S_t), why does the update to Q(S_t, A_t) itself STILL stand?", "a": "Because q(S_t, A_t) already conditions on taking A_t at step t; importance sampling only corrects the <em>subsequent</em> actions from t+1 onward."}, {"q": "Does a missing sequence in a finite behavior log mean Coverage was violated? (Sample Q23)", "a": "<strong>No!</strong> Coverage is a property of the policies (<code>b(a|s)&gt;0</code> whenever <code>&pi;(a|s)&gt;0</code>), not whether every trajectory happened to appear in a small finite sample."}];
+window.QUIZ_DATA = [{"q": "Which requirement is strictly needed by standard Monte Carlo methods?", "opts": ["Known transition probabilities p(s',r|s,a)", "Episodic tasks that terminate", "Continuous action spaces", "Discount factor &gamma; = 0"], "ans": 1, "exp": "Standard MC waits until episode termination to compute actual returns G_t."}, {"q": "In episode A &rarr;(2) B &rarr;(0) A &rarr;(8) T with &gamma; = 0.5, what is the First-Visit return of state A?", "opts": ["8", "4", "6", "10"], "ans": 1, "exp": "G_2(A)=8, G_1(B)=4, G_0(A)=2+0.5(4)=4. First chronological visit is t=0, giving 4."}, {"q": "A buggy First-Visit MC script scans backwards and keeps the first A it encounters in each episode. What does it actually compute?", "opts": ["First-Visit MC", "Every-Visit MC", "Last-Visit MC", "TD(0)"], "ans": 2, "exp": "Scanning backwards hits the final occurrence of A first (Last-Visit MC)."}, {"q": "In On-Policy &epsilon;-Soft MC Control with |A|=3 and &epsilon;=0.3, what probability does the greedy action receive?", "opts": ["0.70", "0.80", "0.90", "0.30"], "ans": 1, "exp": "P(greedy) = 1 - 0.3 + 0.3/3 = 0.70 + 0.10 = 0.80."}, {"q": "Why is Exploring Starts impractical for real-world robotics?", "opts": ["It has infinite variance", "You cannot arbitrarily initialize a physical robot in every possible (state, action) pair", "It requires a transition model", "It fails on finite MDPs"], "ans": 1, "exp": "Real systems cannot teleport into arbitrary starting states and actions."}, {"q": "What is the Coverage Condition required for Off-Policy Importance Sampling?", "opts": ["b(a|s) > 0 implies &pi;(a|s) > 0", "&pi;(a|s) > 0 implies b(a|s) > 0", "&pi;(a|s) = b(a|s)", "&gamma; < 0.5"], "ans": 1, "exp": "Every action chosen by target &pi; must have nonzero probability under behavior b."}, {"q": "Two episodes have (&rho;=2.4, G=6.4) and (&rho;=0, G=2). What are Ordinary IS and Weighted IS?", "opts": ["OIS=7.68, WIS=6.40", "OIS=6.40, WIS=7.68", "OIS=15.36, WIS=6.40", "OIS=4.20, WIS=4.20"], "ans": 0, "exp": "OIS = (2.4*6.4 + 0)/2 = 7.68; WIS = (2.4*6.4 + 0)/(2.4 + 0) = 6.40."}, {"q": "Which estimator is biased for finite samples (with bias &rarr; 0 as N &rarr; &infin;) yet strongly preferred in practice due to much lower variance?", "opts": ["Ordinary Importance Sampling", "Weighted Importance Sampling", "First-Visit MC", "Policy Iteration"], "ans": 1, "exp": "Weighted IS is biased for finite N but has bounded, dramatically lower variance than Ordinary IS."}, {"q": "In Sample Q24, target always picks L, behavior picks L/R with 0.5 each, G=6 always. Over horizon H, how does Var(&rho;G) scale?", "opts": ["Linearly with H", "Exponentially as 36(2^H &minus; 1)", "It is 0 because G is constant", "Decreases as 1/H"], "ans": 1, "exp": "Even with constant return G=6, the random importance weight grows as 2^H, causing exponential variance!"}, {"q": "During backward Off-Policy MC Control, we update Q(B, y) and find y is no longer greedy at B. What happens to earlier state A?", "opts": ["A is updated with W=1", "A receives NO update (loop stops) because W becomes 0, while B's update stands", "B's update is rolled back", "We switch to On-Policy MC"], "ans": 1, "exp": "W multiplies by &pi;(y|B)/b(y|B) = 0, stopping updates for A, while B's own Q(B,y) update remains valid."}];
+
+(function() {
+  const PAGE_KEY = document.body.getAttribute('data-page-key') || 'drl_page';
+  function lsGet(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch(e) { return def; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+
+  // Theme
+  const savedTheme = lsGet('drl_theme', 'light');
+  if (savedTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  const themeBtn = document.getElementById('themeToggle');
+  function syncThemeBtn() {
+    if (!themeBtn) return;
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    themeBtn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+  }
+  syncThemeBtn();
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      lsSet('drl_theme', next);
+      syncThemeBtn();
+    });
+  }
+
+  // Mobile sidebar
+  const menuBtn = document.getElementById('menuToggle');
+  const sidebar = document.getElementById('sidebar');
+  if (menuBtn && sidebar) {
+    menuBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+    sidebar.querySelectorAll('a').forEach(a => a.addEventListener('click', () => sidebar.classList.remove('open')));
+  }
+
+  // Live search
+  const searchInput = document.getElementById('liveSearch');
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      document.querySelectorAll('.section-card').forEach(sec => {
+        if (!q || sec.textContent.toLowerCase().includes(q)) sec.classList.remove('hidden-by-search');
+        else sec.classList.add('hidden-by-search');
+      });
+    });
+  }
+
+  // Progress tracking
+  const doneMap = lsGet('drl_done_' + PAGE_KEY, {});
+  function updateProgress() {
+    const secs = Array.from(document.querySelectorAll('.section-card[id]'));
+    if (!secs.length) return;
+    let count = 0;
+    secs.forEach(s => {
+      const id = s.id;
+      const isDone = !!doneMap[id];
+      if (isDone) count++;
+      const btn = s.querySelector('.done-btn');
+      if (btn) {
+        btn.classList.toggle('is-done', isDone);
+        btn.textContent = isDone ? 'Completed' : 'Mark Done';
+      }
+      const nav = document.querySelector('.nav-link[href="#' + id + '"]');
+      if (nav) nav.classList.toggle('done', isDone);
+    });
+    const pct = Math.round((count / secs.length) * 100);
+    const lbl = document.getElementById('progressLabel');
+    const bar = document.getElementById('progressBar');
+    if (lbl) lbl.textContent = pct + '%';
+    if (bar) bar.style.width = pct + '%';
+  }
+  document.querySelectorAll('.done-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-sec');
+      doneMap[id] = !doneMap[id];
+      lsSet('drl_done_' + PAGE_KEY, doneMap);
+      updateProgress();
+    });
+  });
+  updateProgress();
+
+  // Toggleable QA answers
+  document.querySelectorAll('.toggle-ans-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.getAttribute('data-target'));
+      if (!target) return;
+      const open = target.classList.toggle('open');
+      btn.textContent = open ? 'Hide Model Answer' : 'Show Model Answer';
+    });
+  });
+
+})();
+
+
+(function() {
+  // Flashcards engine
+  const fcRoot = document.getElementById('flashcardApp');
+  if (fcRoot && window.FLASHCARDS && window.FLASHCARDS.length) {
+    let cards = window.FLASHCARDS.slice();
+    let idx = 0;
+    const cardEl = document.getElementById('fcCard');
+    const qEl = document.getElementById('fcFront');
+    const aEl = document.getElementById('fcBack');
+    const cEl = document.getElementById('fcCounter');
+    function renderCard() {
+      cardEl.classList.remove('flipped');
+      qEl.innerHTML = cards[idx].q;
+      aEl.innerHTML = cards[idx].a;
+      cEl.textContent = 'Card ' + (idx + 1) + ' of ' + cards.length;
+    }
+    cardEl.addEventListener('click', () => cardEl.classList.toggle('flipped'));
+    document.getElementById('fcFlip').addEventListener('click', () => cardEl.classList.toggle('flipped'));
+    document.getElementById('fcPrev').addEventListener('click', () => { idx = (idx - 1 + cards.length) % cards.length; renderCard(); });
+    document.getElementById('fcNext').addEventListener('click', () => { idx = (idx + 1) % cards.length; renderCard(); });
+    document.getElementById('fcShuffle').addEventListener('click', () => {
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
+      idx = 0; renderCard();
+    });
+    renderCard();
+  }
+
+})();
+
+
+(function() {
+  // Quiz engine
+  const quizRoot = document.getElementById('quizApp');
+  if (quizRoot && window.QUIZ_DATA && window.QUIZ_DATA.length) {
+    let score = 0, answered = {};
+    const scoreEl = document.getElementById('quizScore');
+    function renderQuiz() {
+      score = 0; answered = {};
+      if (scoreEl) scoreEl.textContent = 'Score: 0 / ' + window.QUIZ_DATA.length;
+      quizRoot.innerHTML = window.QUIZ_DATA.map((item, qi) => `
+        <div class="quiz-q" data-qi="${qi}">
+          <div style="font-weight:700;margin-bottom:8px;">Q${qi+1}. ${item.q}</div>
+          ${item.opts.map((o, oi) => `<button type="button" class="quiz-opt" data-qi="${qi}" data-oi="${oi}">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')}
+          <div class="quiz-exp" id="qexp_${qi}"><strong>Explanation:</strong> ${item.exp}</div>
+        </div>
+      `).join('');
+      quizRoot.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qi = Number(btn.getAttribute('data-qi'));
+          const oi = Number(btn.getAttribute('data-oi'));
+          if (answered[qi] !== undefined) return;
+          answered[qi] = oi;
+          const correctIdx = window.QUIZ_DATA[qi].ans;
+          const box = btn.closest('.quiz-q');
+          box.querySelectorAll('.quiz-opt').forEach((b, i) => {
+            if (i === correctIdx) b.classList.add('correct');
+            else if (i === oi) b.classList.add('wrong');
+          });
+          if (oi === correctIdx) score++;
+          if (scoreEl) scoreEl.textContent = 'Score: ' + score + ' / ' + window.QUIZ_DATA.length;
+          const exp = document.getElementById('qexp_' + qi);
+          if (exp) exp.classList.add('show');
+        });
+      });
+    }
+    const resetBtn = document.getElementById('quizReset');
+    if (resetBtn) resetBtn.addEventListener('click', renderQuiz);
+    renderQuiz();
+  }
+})();
+
+
+(function() {
+  // Lab 5A: First-visit vs Every-visit MC
+  let preset5a = 1;
+  function render5a() {
+    const g = parseFloat(document.getElementById('l5a_g').value);
+    document.getElementById('l5a_g_val').textContent = g.toFixed(2);
+    const eps = preset5a === 1 ? [
+      { name: 'E1', steps: [['S1',-10],['S2',-20],['S1',-30]] },
+      { name: 'E2', steps: [['S1',-15],['S2',-25]] },
+      { name: 'E3', steps: [['S1',-5],['S2',-10],['S1',-20],['S2',-30]] }
+    ] : [
+      { name: 'E1', steps: [['A',2],['B',0],['A',8]] },
+      { name: 'E2', steps: [['A',-1],['A',6]] }
+    ];
+    const fv = {}, ev = {};
+    let epRows = '';
+    eps.forEach(ep => {
+      const n = ep.steps.length;
+      const Gs = new Array(n).fill(0);
+      let acc = 0;
+      for (let t = n - 1; t >= 0; t--) { acc = ep.steps[t][1] + g * acc; Gs[t] = acc; }
+      const seen = {};
+      ep.steps.forEach((st, t) => {
+        const s = st[0];
+        if (!ev[s]) ev[s] = [];
+        ev[s].push(Gs[t]);
+        if (!seen[s]) { seen[s] = true; if (!fv[s]) fv[s] = []; fv[s].push(Gs[t]); }
+      });
+      epRows += `<tr><td><strong>${ep.name}</strong></td><td>${ep.steps.map((st,t) => st[0]+'(R='+st[1]+', G='+Gs[t].toFixed(2)+')').join(' &rarr; ')}</td></tr>`;
+    });
+    const states = Object.keys(ev);
+    const resRows = states.map(s => {
+      const fm = fv[s].reduce((a,b)=>a+b,0)/fv[s].length;
+      const em = ev[s].reduce((a,b)=>a+b,0)/ev[s].length;
+      return `<tr><td><strong>${s}</strong></td><td>${fv[s].map(x=>x.toFixed(2)).join(', ')} &rArr; <strong>${fm.toFixed(3)}</strong></td><td>${ev[s].map(x=>x.toFixed(2)).join(', ')} &rArr; <strong>${em.toFixed(3)}</strong></td></tr>`;
+    }).join('');
+    document.getElementById('l5a_out').innerHTML = `
+      <div class="table-wrap"><table><thead><tr><th>Episode</th><th>Chronological Returns (G<sub>t</sub> = R<sub>t+1</sub> + &gamma;G<sub>t+1</sub>)</th></tr></thead><tbody>${epRows}</tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>State</th><th>First-Visit MC Estimate</th><th>Every-Visit MC Estimate</th></tr></thead><tbody>${resRows}</tbody></table></div>
+    `;
+  }
+  document.getElementById('l5a_p1').addEventListener('click', () => { preset5a = 1; document.getElementById('l5a_g').value = 0.8; render5a(); });
+  document.getElementById('l5a_p2').addEventListener('click', () => { preset5a = 2; document.getElementById('l5a_g').value = 0.5; render5a(); });
+  document.getElementById('l5a_g').addEventListener('input', render5a);
+  render5a();
+
+  // Lab 5B: Importance Sampling
+  function render5b(mode) {
+    const data = mode === 1 ? {
+      title: 'EC3 Set 1 Q3 (Adaptive Platform, gamma = 0.9)',
+      eps: [
+        { name: 'E1: <s1,a1,2, s2,a1,5, st>', G: 2 + 0.9*5, rho: (0.7/0.5)*(0.6/0.4), calc: '(0.7/0.5)*(0.6/0.4)' },
+        { name: 'E2: <s1,a2,1, st>', G: 1.0, rho: 0.3/0.5, calc: '0.3/0.5' }
+      ],
+      note: 'Notice OIS = 7.125 exceeds the highest return (6.5!) because unnormalized weights sum to 2.70 > 2.'
+    } : {
+      title: 'EC3 Set 2 Q3 (Navigation Agent with Zero-Weight Episode, gamma = 0.8)',
+      eps: [
+        { name: 'E1: <s1,a1,4, s2,a2,3, st>', G: 4 + 0.8*3, rho: (1.0/0.5)*(0.6/0.5), calc: '(1.0/0.5)*(0.6/0.5)' },
+        { name: 'E2: <s1,a2,2, st> [ZERO WEIGHT]', G: 2.0, rho: 0.0, calc: '0.0/0.5 = 0' }
+      ],
+      note: 'E2 has rho=0! OIS still divides by N=2 (giving 7.68), whereas WIS drops E2 from both numerator & denominator (giving exact 6.40).'
+    };
+    const sumRho = data.eps.reduce((a,x)=>a+x.rho, 0);
+    const sumRhoG = data.eps.reduce((a,x)=>a+x.rho*x.G, 0);
+    const ois = sumRhoG / data.eps.length;
+    const wis = sumRho > 0 ? sumRhoG / sumRho : 0;
+    document.getElementById('l5b_out').innerHTML = `
+      <div style="font-weight:700;margin-bottom:8px;">${data.title}</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Episode</th><th>Return G</th><th>Ratio &rho;</th><th>&rho; &middot; G</th></tr></thead>
+        <tbody>${data.eps.map(e => `<tr><td>${e.name}</td><td>${e.G.toFixed(2)}</td><td>${e.calc} = <strong>${e.rho.toFixed(2)}</strong></td><td>${(e.rho*e.G).toFixed(2)}</td></tr>`).join('')}</tbody>
+      </table></div>
+      <div class="grid-2">
+        <div class="mini-card"><h4>Ordinary IS (&Sigma;&rho;G / N)</h4><div style="font-size:22px;font-weight:800;">${ois.toFixed(3)}</div></div>
+        <div class="mini-card"><h4>Weighted IS (&Sigma;&rho;G / &Sigma;&rho;)</h4><div style="font-size:22px;font-weight:800;color:var(--accent);">${wis.toFixed(3)}</div></div>
+      </div>
+      <div class="callout tip">${data.note}</div>
+    `;
+  }
+  document.getElementById('l5b_p1').addEventListener('click', () => render5b(1));
+  document.getElementById('l5b_p2').addEventListener('click', () => render5b(2));
+  render5b(1);
+
+  // Lab 5C: eps-soft updater
+  function render5c() {
+    const qa = parseFloat(document.getElementById('l5c_qa').value)||0;
+    const qb = parseFloat(document.getElementById('l5c_qb').value)||0;
+    const qc = parseFloat(document.getElementById('l5c_qc').value)||0;
+    const e = parseFloat(document.getElementById('l5c_e').value);
+    document.getElementById('l5c_e_val').textContent = e.toFixed(2);
+    const arr = [{k:'a',q:qa},{k:'b',q:qb},{k:'c',q:qc}];
+    const mx = Math.max(qa, qb, qc);
+    const cnt = arr.filter(x => Math.abs(x.q - mx) < 1e-9).length;
+    const probs = arr.map(x => ({ ...x, p: e/3 + (Math.abs(x.q-mx)<1e-9 ? (1-e)/cnt : 0) }));
+    const ev = probs.reduce((s,x)=>s + x.p*x.q, 0);
+    document.getElementById('l5c_out').innerHTML = `
+      <div class="table-wrap"><table><thead><tr><th>Action</th><th>Q(S,a)</th><th>Updated &epsilon;-Soft &pi;(a|S)</th></tr></thead>
+      <tbody>${probs.map(x => `<tr><td><strong>${x.k}</strong></td><td>${x.q.toFixed(2)}</td><td><strong>${(x.p*100).toFixed(1)}%</strong> (${x.p.toFixed(3)})</td></tr>`).join('')}</tbody></table></div>
+      <div style="font-weight:700;font-size:14px;">Expected Action Value under Updated Policy: <span style="color:var(--primary);">${ev.toFixed(3)}</span></div>
+    `;
+  }
+  ['l5c_qa','l5c_qb','l5c_qc','l5c_e'].forEach(id => document.getElementById(id).addEventListener('input', render5c));
+  render5c();
+})();
+
+</script>
+
+<div id="bundleDock" style="position:fixed;right:16px;bottom:16px;z-index:999;font-family:inherit;">
+  <div id="dockDrawer" style="display:none;position:absolute;right:0;bottom:48px;width:265px;max-height:65vh;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px;box-shadow:var(--shadow);">
+    <a href="index.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--primary);font-weight:800;font-size:12.5px;border-bottom:1px solid var(--border);margin-bottom:4px;">Home Hub (index.html)</a>
+    <a href="00_Course_Overview.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">00 • Course Overview & Roadmap</a><a href="01_Unit_1_Intro_to_RL.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">01 • Unit 1: Intro to RL</a><a href="02_Unit_2_Multi_Armed_Bandits.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">02 • Unit 2: Multi-Armed Bandits</a><a href="03_Unit_3_Finite_MDPs.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">03 • Unit 3: Finite MDPs</a><a href="04_Unit_4_Dynamic_Programming.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">04 • Unit 4: Dynamic Programming</a><a href="05_Unit_5_Monte_Carlo_Methods.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;background:var(--primary-soft);font-weight:700;">05 • Unit 5: Monte Carlo Methods</a><a href="06_PYQ_Practice.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">06 • PYQ & Practice Bank (42 Qs)</a><a href="07_Final_Revision.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">07 • Night-Before Formula Sheet</a><a href="08_Mock_Examination.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">08 • Timed 30-Mark Mock Exam</a><a href="09_Coverage_Audit.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">09 • 100% Coverage Audit</a>
+  </div>
+  <div style="display:flex;gap:6px;background:var(--surface);border:1px solid var(--border);padding:6px;border-radius:999px;box-shadow:var(--shadow);">
+    <a href="04_Unit_4_Dynamic_Programming.html" style="padding:6px 10px;border-radius:999px;text-decoration:none;color:var(--text);font-size:12px;font-weight:700;background:var(--bg);">&larr; Prev</a>
+    <button type="button" id="dockToggle" style="padding:6px 11px;border-radius:999px;border:none;background:var(--primary);color:#fff;font-size:12px;font-weight:700;cursor:pointer;">All Modules</button>
+    <a href="06_PYQ_Practice.html" style="padding:6px 10px;border-radius:999px;text-decoration:none;color:var(--text);font-size:12px;font-weight:700;background:var(--bg);">Next &rarr;</a>
+  </div>
+</div>
+<script>document.getElementById('dockToggle').addEventListener('click',function(){var d=document.getElementById('dockDrawer');d.style.display=d.style.display==='block'?'none':'block';});</script>
+</body>
+</html>

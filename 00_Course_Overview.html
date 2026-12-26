@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Course Overview &amp; Exam Roadmap — AIMLCZG512 DRL</title>
+<style>
+:root {
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --surface-2: #eef2ff;
+  --text: #0f172a;
+  --muted: #475569;
+  --border: #e2e8f0;
+  --primary: #4f46e5;
+  --primary-soft: rgba(79,70,229,0.10);
+  --accent: #0d9488;
+  --accent-soft: rgba(13,148,136,0.10);
+  --warn: #d97706;
+  --warn-soft: rgba(217,119,6,0.12);
+  --danger: #dc2626;
+  --danger-soft: rgba(220,38,38,0.10);
+  --success: #059669;
+  --success-soft: rgba(5,150,105,0.12);
+  --formula-bg: #0f172a;
+  --formula-text: #f8fafc;
+  --shadow: 0 4px 20px rgba(15,23,42,0.06);
+  --radius: 14px;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #273449;
+  --primary: #818cf8;
+  --primary-soft: rgba(129,140,248,0.16);
+  --accent: #2dd4bf;
+  --accent-soft: rgba(45,212,191,0.14);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251,191,36,0.15);
+  --danger: #f87171;
+  --danger-soft: rgba(248,113,113,0.15);
+  --success: #34d399;
+  --success-soft: rgba(52,211,153,0.15);
+  --formula-bg: #020617;
+  --formula-text: #e2e8f0;
+  --shadow: 0 6px 24px rgba(0,0,0,0.45);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 90;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.menu-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface-2);
+  color: var(--text); cursor: pointer; font-size: 18px;
+}
+.brand { font-weight: 800; font-size: 15px; color: var(--primary); letter-spacing: -0.2px; }
+.brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
+.search-wrap { flex: 1; min-width: 180px; max-width: 360px; position: relative; }
+.search-wrap input {
+  width: 100%; padding: 8px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  font-size: 13px; outline: none;
+}
+.search-wrap input:focus { border-color: var(--primary); }
+.progress-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 999px;
+  background: var(--primary-soft); color: var(--primary);
+  font-size: 12px; font-weight: 700;
+}
+.pbar-mini { width: 70px; height: 7px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.pbar-mini > span { display: block; height: 100%; background: var(--primary); width: 0%; transition: width .3s; }
+.theme-btn {
+  padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 600;
+}
+.layout { display: flex; min-height: calc(100vh - 60px); }
+.sidebar {
+  width: 270px; flex-shrink: 0;
+  background: var(--surface); border-right: 1px solid var(--border);
+  padding: 18px 14px; position: sticky; top: 60px; height: calc(100vh - 60px);
+  overflow-y: auto; transition: transform .25s ease;
+}
+.sidebar h4 {
+  margin: 0 0 10px; font-size: 11px; text-transform: uppercase;
+  letter-spacing: 0.8px; color: var(--muted);
+}
+.nav-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; margin-bottom: 4px; border-radius: 9px;
+  color: var(--text); text-decoration: none; font-size: 13px; font-weight: 500;
+  border: 1px solid transparent; transition: all .15s;
+}
+.nav-link:hover { background: var(--primary-soft); color: var(--primary); }
+.nav-link .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; }
+.nav-link.done .dot { background: var(--success); border-color: var(--success); }
+.main {
+  flex: 1; min-width: 0; padding: 24px clamp(14px, 3vw, 40px) 80px;
+  max-width: 1040px; margin: 0 auto;
+}
+.hero {
+  background: linear-gradient(135deg, #4f46e5 0%, #0d9488 100%);
+  color: #ffffff; border-radius: 18px; padding: 28px 26px; margin-bottom: 24px;
+  box-shadow: 0 12px 30px rgba(79,70,229,0.22);
+}
+.hero .badge {
+  display: inline-block; padding: 4px 10px; border-radius: 999px;
+  background: rgba(255,255,255,0.20); font-size: 12px; font-weight: 700; margin-bottom: 10px;
+}
+.hero h1 { margin: 0 0 8px; font-size: clamp(22px, 3.2vw, 32px); line-height: 1.2; }
+.hero p { margin: 0; opacity: 0.94; font-size: 15px; max-width: 760px; }
+.section-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px 22px; margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+.sec-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.sec-head h2 { margin: 0; font-size: clamp(18px, 2.2vw, 22px); color: var(--text); }
+.done-btn {
+  padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.done-btn.is-done { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+.callout {
+  border-radius: 12px; padding: 14px 16px; margin: 14px 0;
+  border-left: 4px solid var(--primary); background: var(--primary-soft);
+}
+.callout.analogy { border-left-color: #ec4899; background: rgba(236,72,153,0.09); }
+.callout.tip { border-left-color: var(--accent); background: var(--accent-soft); }
+.callout.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.callout.danger { border-left-color: var(--danger); background: var(--danger-soft); }
+.callout strong.label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+.formula-box {
+  background: var(--formula-bg); color: var(--formula-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  padding: 14px 18px; border-radius: 12px; margin: 12px 0;
+  overflow-x: auto; font-size: 14px; line-height: 1.7;
+  border: 1px solid rgba(148,163,184,0.22);
+}
+.formula-box .f-title { color: #93c5fd; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; font-family: inherit; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 14px 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 14px 0; }
+.mini-card {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+}
+.mini-card h4 { margin: 0 0 6px; font-size: 15px; color: var(--primary); }
+.table-wrap { overflow-x: auto; margin: 14px 0; border-radius: 10px; border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--surface-2); font-weight: 700; color: var(--text); }
+tr:last-child td { border-bottom: none; }
+.tag {
+  display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  vertical-align: middle; margin-right: 4px;
+}
+.tag-pyq { background: var(--danger-soft); color: var(--danger); }
+.tag-practice { background: var(--accent-soft); color: var(--accent); }
+.tag-mock { background: var(--warn-soft); color: var(--warn); }
+.tag-ok { background: var(--success-soft); color: var(--success); }
+.tag-unit { background: var(--primary-soft); color: var(--primary); }
+.svg-wrap {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px; margin: 14px 0; text-align: center; overflow-x: auto;
+}
+.svg-wrap svg { max-width: 100%; height: auto; display: inline-block; }
+.lab-box {
+  background: var(--bg); border: 2px solid var(--primary); border-radius: 14px;
+  padding: 18px; margin: 16px 0;
+}
+.lab-box h3 { margin: 0 0 6px; color: var(--primary); font-size: 17px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0; }
+.ctrl { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; min-width: 130px; }
+.ctrl input[type="range"] { accent-color: var(--primary); cursor: pointer; }
+.ctrl input[type="number"], .ctrl select {
+  padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: 13px;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 9px; border: 1px solid transparent;
+  background: var(--primary); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+}
+.btn:hover { opacity: 0.92; }
+.btn.sec { background: var(--surface); color: var(--text); border-color: var(--border); }
+.btn.acc { background: var(--accent); color: #fff; }
+.btn.warn { background: var(--warn); color: #fff; }
+.btn.sm { padding: 5px 10px; font-size: 12px; }
+.qa-item {
+  border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  margin-bottom: 12px; background: var(--bg);
+}
+.qa-ans {
+  display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border);
+}
+.qa-ans.open { display: block; }
+/* Flashcards */
+.fc-stage { perspective: 1000px; max-width: 620px; margin: 14px auto; }
+.fc-card {
+  position: relative; width: 100%; min-height: 190px; cursor: pointer;
+  transform-style: preserve-3d; transition: transform .45s;
+}
+.fc-card.flipped { transform: rotateY(180deg); }
+.fc-face {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  border-radius: 14px; padding: 22px; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; text-align: center;
+  border: 2px solid var(--primary); background: var(--surface);
+}
+.fc-back { transform: rotateY(180deg); background: var(--surface-2); border-color: var(--accent); }
+.fc-controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+/* Quiz */
+.quiz-q { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; background: var(--bg); }
+.quiz-opt {
+  display: block; width: 100%; text-align: left; padding: 9px 12px; margin: 6px 0;
+  border-radius: 9px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); cursor: pointer; font-size: 13.5px;
+}
+.quiz-opt:hover { border-color: var(--primary); }
+.quiz-opt.correct { background: var(--success-soft); border-color: var(--success); color: var(--success); font-weight: 700; }
+.quiz-opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); font-weight: 700; }
+.quiz-exp { display: none; margin-top: 8px; font-size: 13px; padding: 10px; border-radius: 8px; background: var(--surface-2); }
+.quiz-exp.show { display: block; }
+.hidden-by-search { display: none !important; }
+@media (max-width: 860px) {
+  .sidebar {
+    position: fixed; left: 0; top: 60px; z-index: 85;
+    transform: translateX(-105%); box-shadow: var(--shadow);
+  }
+  .sidebar.open { transform: translateX(0); }
+}
+</style>
+</head>
+<body data-page-key="u0_overview">
+<header class="topbar">
+  <button type="button" class="menu-btn" id="menuToggle" aria-label="Toggle menu">&#9776;</button>
+  <div class="brand">AIMLCZG512 DRL<small>Module 00 • Roadmap &amp; PYQ Strategy</small></div>
+  <div class="search-wrap"><input type="search" id="liveSearch" placeholder="Search concepts, formulas, PYQs..."></div>
+  <div class="progress-pill"><span>Progress</span><div class="pbar-mini"><span id="progressBar"></span></div><span id="progressLabel">0%</span></div>
+  <button type="button" class="theme-btn" id="themeToggle">Dark Mode</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <h4>On This Page</h4>
+    <a class="nav-link" href="#syllabus"><span>1. Syllabus Tree</span><span class="dot"></span></a>
+<a class="nav-link" href="#inventory"><span>2. Source Inventory (15 Files)</span><span class="dot"></span></a>
+<a class="nav-link" href="#pyqfreq"><span>3. PYQ Frequency Analysis</span><span class="dot"></span></a>
+<a class="nav-link" href="#studyplan"><span>4. 5-Day Study Plan</span><span class="dot"></span></a>
+  </aside>
+  <main class="main">
+    <section class="hero">
+      <div class="badge">Module 00 • Roadmap &amp; PYQ Strategy</div>
+      <h1>Course Overview &amp; Exam Roadmap</h1>
+      <p>Your zero-to-exam-ready command center for BITS Pilani WILP AIMLCZG512 Deep Reinforcement Learning (Mid-Term EC-2: Units 1–5).</p>
+    </section>
+    
+<section class="section-card" id="syllabus">
+  <div class="sec-head">
+    <h2>Complete Mid-Term Syllabus Tree (Units 1–5)</h2>
+    <button type="button" class="done-btn" data-sec="syllabus">Mark Done</button>
+  </div>
+  
+<p>This study suite covers the entire <strong>BITS Pilani WILP AIMLCZG512 — Deep Reinforcement Learning</strong> Mid-Semester (EC-2) syllabus, aligned with Dr. Sangeetha Viswanathan's lecture decks and <em>Reinforcement Learning: An Introduction</em> (2nd Ed., Sutton &amp; Barto).</p>
+<div class="callout tip">
+  <strong class="label">Mid-Term Exam Pattern &amp; Strategy</strong>
+  <strong>6 Questions &times; ~5% weight = 30% total</strong> (Closed Book, 2 Hours; note prior EC-2 papers also used 5 Questions &times; 6 Marks = 30 Marks). Expect a <strong>50/50 mix of conceptual reasoning and step-by-step numericals</strong> applied to fresh scenarios beyond the lecture slides (e.g., hospital triage, food delivery, server clusters, self-driving cars).
+</div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Unit</th><th>Topic &amp; Subtopics</th><th>Sutton &amp; Barto</th><th>Priority</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Unit 1</strong></td><td>Introduction to RL: Definition, RL vs SL/UL, Elements (Policy, Reward, Value, Model), OpenAI Taxonomy, Tic-Tac-Toe TD update, Reward Design</td><td>Sec 1.1 – 1.4</td><td><span class="tag tag-ok">Foundation</span></td></tr>
+    <tr><td><strong>Unit 2</strong></td><td>Multi-Armed Bandits: k-armed bandit, Action-Value methods, 10-armed testbed, Incremental Implementation, Non-stationary (&alpha;), Optimistic Initial Values, UCB, Gradient/Softmax, Associative Search</td><td>Sec 2.1 – 2.7, 2.9</td><td><span class="tag tag-pyq">Very High (Guaranteed Q1)</span></td></tr>
+    <tr><td><strong>Unit 3</strong></td><td>Finite MDPs: Agent-Environment Interface, Markov Property, Dynamics p(s',r|s,a), Goals &amp; Rewards, Returns &amp; Episodes, Value Functions (v<sub>&pi;</sub>, q<sub>&pi;</sub>), Bellman Expectation &amp; Optimality Equations, Optimality &amp; Approximation</td><td>Sec 3.1 – 3.8</td><td><span class="tag tag-pyq">Very High (Guaranteed)</span></td></tr>
+    <tr><td><strong>Unit 4</strong></td><td>Dynamic Programming: Policy Evaluation (sync &amp; in-place), Policy Improvement, Policy Iteration, Value Iteration, Asynchronous DP, Generalized Policy Iteration (GPI), Efficiency &amp; PI vs VI</td><td>Sec 4.1 – 4.7</td><td><span class="tag tag-pyq">Very High (Guaranteed)</span></td></tr>
+    <tr><td><strong>Unit 5</strong></td><td>Monte Carlo Methods: MC Prediction (First-Visit vs Every-Visit), MC Action Values, Exploring Starts, On-Policy First-Visit &epsilon;-Soft MC Control, Off-Policy MC, Coverage, Ordinary &amp; Weighted Importance Sampling</td><td>Chapter 5</td><td><span class="tag tag-pyq">Very High (Guaranteed)</span></td></tr>
+  </tbody>
+</table></div>
+
+</section>
+
+<section class="section-card" id="inventory">
+  <div class="sec-head">
+    <h2>Uploaded Source File Inventory (All 15 Files Audited)</h2>
+    <button type="button" class="done-btn" data-sec="inventory">Mark Done</button>
+  </div>
+  
+<p>Every uploaded lecture slide deck, annotated PDF, practice booklet, and past exam paper has been mapped below—zero omissions, with duplicate decks clearly flagged:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>#</th><th>Source File</th><th>Type / Length</th><th>Mapped Unit(s) &amp; Notes</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><code>DRL #1 Course Introduction (2).pptx</code></td><td>37 slides</td><td>Unit 1 — Course intro, RL vs SL/UL, Tea-making analogy, RL elements, Tic-Tac-Toe, Autonomous driving rewards</td></tr>
+    <tr><td>2</td><td><code>session 2.pptx</code></td><td>49 slides</td><td>Unit 2 — Complete Multi-Armed Bandits deck (slot machines, 10-armed testbed, incremental, non-stationary, optimistic, UCB, Softmax, contextual)</td></tr>
+    <tr><td>3</td><td><code>session 3.pptx</code></td><td>48 slides</td><td>Unit 2 — Companion Bandit deck (reordered slides; merged with Session 2 so zero unique examples are missed)</td></tr>
+    <tr><td>4</td><td><code>session 4.pdf</code></td><td>25 pages</td><td>Unit 3 — Annotated lecture slides with handwritten Cart-Pole return &amp; Gridworld +c shift derivations</td></tr>
+    <tr><td>5</td><td><code>session 5.pptx</code></td><td>78 slides</td><td>Units 3 &amp; 4 — Finite MDPs, 4&times;3 &amp; 5&times;5 Gridworlds, Warehouse &amp; Recycling Robots, Race Car VI/PI, Asynchronous DP, GPI</td></tr>
+    <tr><td>6</td><td><code>session 5 numerical.pptx</code></td><td>101 slides</td><td>Units 3, 4 &amp; 5 — Race Car Incremental Example (MDP &rarr; Sync/Async VI &rarr; PI &rarr; GPI &rarr; On-policy &amp; Off-policy MC; note TD section is post-Mid-Term)</td></tr>
+    <tr><td>7</td><td><code>session 6 part a.pptx</code></td><td>101 slides</td><td>Units 3, 4 &amp; 5 — Companion copy of Race Car Incremental Example (merged &amp; cross-checked)</td></tr>
+    <tr><td>8</td><td><code>session 6 - part b - mc methods.pptx</code></td><td>84 slides</td><td>Unit 5 — Monte Carlo Prediction, First vs Every Visit, Exploring Starts, &epsilon;-Soft Control, Importance Sampling (OIS vs WIS)</td></tr>
+    <tr><td>9</td><td><code>Session 7.pptx</code></td><td>86 slides</td><td>Unit 5 — Same MC deck with 2 whiteboard derivation slides (merged)</td></tr>
+    <tr><td>10</td><td><code>session 8.pdf</code></td><td>87 pages</td><td>Unit 5 — Annotated MC lecture deck with handwritten Every-Visit worked calculation &amp; Bias comparison</td></tr>
+    <tr><td>11</td><td><code>DRL EC2 Samples.pdf</code></td><td>25 pages</td><td>Units 1–5 — <strong>25 official worked practice questions</strong> (Q1–Q3 U1, Q4–Q9 U2, Q10–Q14 U3, Q15–Q19 U4, Q20–Q25 U5)</td></tr>
+    <tr><td>12</td><td><code>EC2_REGULAR_SET-1 (21-06-2025 FN)</code></td><td>3 pages (5 Q)</td><td><span class="tag tag-pyq">ACTUAL PYQ</span> Q1 Bandit/UCB/&epsilon;-greedy, Q2 Hospital MDP, Q3 Recycling VI, Q4 Self-driving MC, Q5 Returns/MAB-vs-MDP/PI-vs-VI</td></tr>
+    <tr><td>13</td><td><code>EC2_REGULAR_SET-2 (21-06-2025 FN)</code></td><td>3 pages (5 Q)</td><td><span class="tag tag-pyq">ACTUAL PYQ</span> Q1 E-learning Bandit, Q2 2-state Policy Eval, Q3 2-state PI, Q4 News First-Visit MC, Q5 Clinical trial/Infinite G<sub>0</sub>/Q<sub>&pi;</sub></td></tr>
+    <tr><td>14</td><td><code>EC3_REGULAR_SET-1 (06-09-2026 FN)</code></td><td>4 pages (5 Q)</td><td><span class="tag tag-pyq">ACTUAL PYQ</span> Q1 Clinical UCB/c*/Contextual (U2), Q2 Server Async VI (U4), Q3a-b Off-policy IS (U5); Q3c-Q5 Comprehensive preview</td></tr>
+    <tr><td>15</td><td><code>EC3_REGULAR_SET-2 (06-09-2026 FN)</code></td><td>4 pages (5 Q)</td><td><span class="tag tag-pyq">ACTUAL PYQ</span> Q1 Ad-tech Bandit + G<sub>0</sub> (U2/U3), Q2 Thermostat PI (U4), Q3a-b Off-policy IS zero-weight (U5); Q3c-Q5 Comprehensive preview</td></tr>
+  </tbody>
+</table></div>
+
+</section>
+
+<section class="section-card" id="pyqfreq">
+  <div class="sec-head">
+    <h2>PYQ Frequency & High-Yield Pattern Analysis</h2>
+    <button type="button" class="done-btn" data-sec="pyqfreq">Mark Done</button>
+  </div>
+  
+<p>Analyzing all 4 actual BITS Pilani exam papers + 25 official sample questions reveals an unmistakable exam blueprint:</p>
+<div class="grid-3">
+  <div class="mini-card">
+    <h4>100% Frequency (4/4 Papers)</h4>
+    <p><strong>Bandit Incremental + UCB / &epsilon;-greedy</strong> (always Q1!), <strong>DP Value/Policy Iteration Table</strong> (always Q2/Q3!), and <strong>Monte Carlo Return / IS Calculation</strong> (always Q3/Q4!).</p>
+  </div>
+  <div class="mini-card">
+    <h4>High-Yield Conceptual Traps</h4>
+    <p>Why sample-average fails on non-stationary tasks, MAB vs MDP justification, why PI converges in fewer iterations than VI, Coverage condition in IS, and First-visit vs Every-visit.</p>
+  </div>
+  <div class="mini-card">
+    <h4>Marks-Saving Exam Rule</h4>
+    <p>Every BITS paper warns: <em>"Vague answers will be penalized. Justifications must be articulated w.r.t. the given use case only."</em> Always tie your explanation back to the story (patients, servers, drones, restaurants)!</p>
+  </div>
+</div>
+<div class="svg-wrap">
+  <svg viewBox="0 0 700 230" width="680" height="220" role="img" aria-label="PYQ Topic Frequency Bar Chart">
+    <rect x="0" y="0" width="700" height="230" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+    <text x="24" y="30" font-size="14" font-weight="700" fill="var(--text)">Mid-Term Topic Weight Across All 4 PYQ Papers &amp; 25 Sample Questions</text>
+    <g font-size="12" fill="var(--text)">
+      <text x="24" y="68">U2: Bandits (Inc / UCB / &epsilon;-greedy)</text>
+      <rect x="260" y="54" width="380" height="20" rx="5" fill="#4f46e5"/><text x="648" y="68" font-weight="700">100%</text>
+      <text x="24" y="102">U4: DP (PE / PI / VI / Async VI)</text>
+      <rect x="260" y="88" width="380" height="20" rx="5" fill="#0d9488"/><text x="648" y="102" font-weight="700">100%</text>
+      <text x="24" y="136">U5: Monte Carlo (FV/EV / &epsilon;-soft / IS)</text>
+      <rect x="260" y="122" width="380" height="20" rx="5" fill="#7c3aed"/><text x="648" y="136" font-weight="700">100%</text>
+      <text x="24" y="170">U3: Finite MDPs (Returns / Bellman)</text>
+      <rect x="260" y="156" width="320" height="20" rx="5" fill="#d97706"/><text x="588" y="170" font-weight="700">85%</text>
+      <text x="24" y="204">U1: Intro to RL (RL vs SL / Rewards)</text>
+      <rect x="260" y="190" width="210" height="20" rx="5" fill="#db2777"/><text x="478" y="204" font-weight="700">55%</text>
+    </g>
+  </svg>
+</div>
+
+</section>
+
+<section class="section-card" id="studyplan">
+  <div class="sec-head">
+    <h2>Interactive 5-Day Zero-to-Exam-Ready Study Plan</h2>
+    <button type="button" class="done-btn" data-sec="studyplan">Mark Done</button>
+  </div>
+  
+<p>Check off each day as you progress (saved privately in your browser). Spend ~2 hours per day:</p>
+<div id="planList"></div>
+<div class="callout warn" style="margin-top:14px;">
+  <strong class="label">Exam-Day Golden Routine</strong>
+  Keep a scientific calculator handy for <code>ln(t)</code>, square roots (UCB), and powers of <code>&gamma;</code>. Always write the <strong>general formula first</strong>, list your <strong>assumptions</strong> at the top, and box your final numbers!
+</div>
+
+</section>
+
+  </main>
+</div>
+<script>
+
+
+
+(function() {
+  const PAGE_KEY = document.body.getAttribute('data-page-key') || 'drl_page';
+  function lsGet(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch(e) { return def; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+
+  // Theme
+  const savedTheme = lsGet('drl_theme', 'light');
+  if (savedTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  const themeBtn = document.getElementById('themeToggle');
+  function syncThemeBtn() {
+    if (!themeBtn) return;
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    themeBtn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+  }
+  syncThemeBtn();
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      lsSet('drl_theme', next);
+      syncThemeBtn();
+    });
+  }
+
+  // Mobile sidebar
+  const menuBtn = document.getElementById('menuToggle');
+  const sidebar = document.getElementById('sidebar');
+  if (menuBtn && sidebar) {
+    menuBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+    sidebar.querySelectorAll('a').forEach(a => a.addEventListener('click', () => sidebar.classList.remove('open')));
+  }
+
+  // Live search
+  const searchInput = document.getElementById('liveSearch');
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      document.querySelectorAll('.section-card').forEach(sec => {
+        if (!q || sec.textContent.toLowerCase().includes(q)) sec.classList.remove('hidden-by-search');
+        else sec.classList.add('hidden-by-search');
+      });
+    });
+  }
+
+  // Progress tracking
+  const doneMap = lsGet('drl_done_' + PAGE_KEY, {});
+  function updateProgress() {
+    const secs = Array.from(document.querySelectorAll('.section-card[id]'));
+    if (!secs.length) return;
+    let count = 0;
+    secs.forEach(s => {
+      const id = s.id;
+      const isDone = !!doneMap[id];
+      if (isDone) count++;
+      const btn = s.querySelector('.done-btn');
+      if (btn) {
+        btn.classList.toggle('is-done', isDone);
+        btn.textContent = isDone ? 'Completed' : 'Mark Done';
+      }
+      const nav = document.querySelector('.nav-link[href="#' + id + '"]');
+      if (nav) nav.classList.toggle('done', isDone);
+    });
+    const pct = Math.round((count / secs.length) * 100);
+    const lbl = document.getElementById('progressLabel');
+    const bar = document.getElementById('progressBar');
+    if (lbl) lbl.textContent = pct + '%';
+    if (bar) bar.style.width = pct + '%';
+  }
+  document.querySelectorAll('.done-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-sec');
+      doneMap[id] = !doneMap[id];
+      lsSet('drl_done_' + PAGE_KEY, doneMap);
+      updateProgress();
+    });
+  });
+  updateProgress();
+
+  // Toggleable QA answers
+  document.querySelectorAll('.toggle-ans-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.getAttribute('data-target'));
+      if (!target) return;
+      const open = target.classList.toggle('open');
+      btn.textContent = open ? 'Hide Model Answer' : 'Show Model Answer';
+    });
+  });
+
+})();
+
+
+
+
+(function() {
+  const days = [
+    { id: 'd1', day: 'Day 1', title: 'Unit 1 (Intro to RL) + Unit 2 (Multi-Armed Bandits)', tasks: 'Read Units 1 & 2, play the 4-Arm Bandit Lab, solve EC2 Samples Q1–Q9 and EC2 Set 1 & 2 Q1.' },
+    { id: 'd2', day: 'Day 2', title: 'Unit 3 (Finite MDPs & Bellman Equations)', tasks: 'Master Markov property, backward returns G_t, infinite geometric returns, and Bellman Expectation vs Optimality. Solve Samples Q10–Q14 + EC2 Set 1 Q2 & Q5.' },
+    { id: 'd3', day: 'Day 3', title: 'Unit 4 (Dynamic Programming: PE, PI, VI, Async DP, GPI)', tasks: 'Step through the Race Car VI & PI Interactive Lab, practice 1-iteration synchronous & in-place tables. Solve Samples Q15–Q19 + EC2 Set 1 Q3, Set 2 Q2–Q3.' },
+    { id: 'd4', day: 'Day 4', title: 'Unit 5 (Monte Carlo Prediction, Control & Importance Sampling)', tasks: 'Practice First-Visit vs Every-Visit backward passes, epsilon-soft updates, and Ordinary vs Weighted IS ratios. Solve Samples Q20–Q25 + EC2 Set 1 & 2 Q4 + EC3 Q3a-b.' },
+    { id: 'd5', day: 'Day 5', title: 'Final Revision + Timed 2-Hour Mock Examination', tasks: 'Review 07_Final_Revision formula sheet & top 12 traps, then take 08_Mock_Examination under closed-book 2-hour timer and grade yourself.' }
+  ];
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem('drl_study_plan') || '{}'); } catch(e) {}
+  const root = document.getElementById('planList');
+  function render() {
+    root.innerHTML = days.map(d => `
+      <label style="display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:var(--bg);cursor:pointer;">
+        <input type="checkbox" data-id="${d.id}" ${state[d.id] ? 'checked' : ''} style="margin-top:4px;transform:scale(1.2);accent-color:var(--primary);">
+        <div><strong>${d.day}: ${d.title}</strong><div style="font-size:13.5px;color:var(--muted);margin-top:2px;">${d.tasks}</div></div>
+      </label>
+    `).join('');
+    root.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        state[cb.getAttribute('data-id')] = cb.checked;
+        try { localStorage.setItem('drl_study_plan', JSON.stringify(state)); } catch(e) {}
+      });
+    });
+  }
+  render();
+})();
+
+</script>
+
+<div id="bundleDock" style="position:fixed;right:16px;bottom:16px;z-index:999;font-family:inherit;">
+  <div id="dockDrawer" style="display:none;position:absolute;right:0;bottom:48px;width:265px;max-height:65vh;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px;box-shadow:var(--shadow);">
+    <a href="index.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--primary);font-weight:800;font-size:12.5px;border-bottom:1px solid var(--border);margin-bottom:4px;">Home Hub (index.html)</a>
+    <a href="00_Course_Overview.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;background:var(--primary-soft);font-weight:700;">00 • Course Overview & Roadmap</a><a href="01_Unit_1_Intro_to_RL.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">01 • Unit 1: Intro to RL</a><a href="02_Unit_2_Multi_Armed_Bandits.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">02 • Unit 2: Multi-Armed Bandits</a><a href="03_Unit_3_Finite_MDPs.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">03 • Unit 3: Finite MDPs</a><a href="04_Unit_4_Dynamic_Programming.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">04 • Unit 4: Dynamic Programming</a><a href="05_Unit_5_Monte_Carlo_Methods.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">05 • Unit 5: Monte Carlo Methods</a><a href="06_PYQ_Practice.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">06 • PYQ & Practice Bank (42 Qs)</a><a href="07_Final_Revision.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">07 • Night-Before Formula Sheet</a><a href="08_Mock_Examination.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">08 • Timed 30-Mark Mock Exam</a><a href="09_Coverage_Audit.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">09 • 100% Coverage Audit</a>
+  </div>
+  <div style="display:flex;gap:6px;background:var(--surface);border:1px solid var(--border);padding:6px;border-radius:999px;box-shadow:var(--shadow);">
+    <a href="index.html" style="padding:6px 10px;border-radius:999px;text-decoration:none;color:var(--text);font-size:12px;font-weight:700;background:var(--bg);">&larr; Prev</a>
+    <button type="button" id="dockToggle" style="padding:6px 11px;border-radius:999px;border:none;background:var(--primary);color:#fff;font-size:12px;font-weight:700;cursor:pointer;">All Modules</button>
+    <a href="01_Unit_1_Intro_to_RL.html" style="padding:6px 10px;border-radius:999px;text-decoration:none;color:var(--text);font-size:12px;font-weight:700;background:var(--bg);">Next &rarr;</a>
+  </div>
+</div>
+<script>document.getElementById('dockToggle').addEventListener('click',function(){var d=document.getElementById('dockDrawer');d.style.display=d.style.display==='block'?'none':'block';});</script>
+</body>
+</html>

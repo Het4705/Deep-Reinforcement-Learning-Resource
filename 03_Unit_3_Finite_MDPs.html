@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 3: Finite Markov Decision Processes — AIMLCZG512 DRL</title>
+<style>
+:root {
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --surface-2: #eef2ff;
+  --text: #0f172a;
+  --muted: #475569;
+  --border: #e2e8f0;
+  --primary: #4f46e5;
+  --primary-soft: rgba(79,70,229,0.10);
+  --accent: #0d9488;
+  --accent-soft: rgba(13,148,136,0.10);
+  --warn: #d97706;
+  --warn-soft: rgba(217,119,6,0.12);
+  --danger: #dc2626;
+  --danger-soft: rgba(220,38,38,0.10);
+  --success: #059669;
+  --success-soft: rgba(5,150,105,0.12);
+  --formula-bg: #0f172a;
+  --formula-text: #f8fafc;
+  --shadow: 0 4px 20px rgba(15,23,42,0.06);
+  --radius: 14px;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #273449;
+  --primary: #818cf8;
+  --primary-soft: rgba(129,140,248,0.16);
+  --accent: #2dd4bf;
+  --accent-soft: rgba(45,212,191,0.14);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251,191,36,0.15);
+  --danger: #f87171;
+  --danger-soft: rgba(248,113,113,0.15);
+  --success: #34d399;
+  --success-soft: rgba(52,211,153,0.15);
+  --formula-bg: #020617;
+  --formula-text: #e2e8f0;
+  --shadow: 0 6px 24px rgba(0,0,0,0.45);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 90;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.menu-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface-2);
+  color: var(--text); cursor: pointer; font-size: 18px;
+}
+.brand { font-weight: 800; font-size: 15px; color: var(--primary); letter-spacing: -0.2px; }
+.brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
+.search-wrap { flex: 1; min-width: 180px; max-width: 360px; position: relative; }
+.search-wrap input {
+  width: 100%; padding: 8px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  font-size: 13px; outline: none;
+}
+.search-wrap input:focus { border-color: var(--primary); }
+.progress-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 999px;
+  background: var(--primary-soft); color: var(--primary);
+  font-size: 12px; font-weight: 700;
+}
+.pbar-mini { width: 70px; height: 7px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.pbar-mini > span { display: block; height: 100%; background: var(--primary); width: 0%; transition: width .3s; }
+.theme-btn {
+  padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 600;
+}
+.layout { display: flex; min-height: calc(100vh - 60px); }
+.sidebar {
+  width: 270px; flex-shrink: 0;
+  background: var(--surface); border-right: 1px solid var(--border);
+  padding: 18px 14px; position: sticky; top: 60px; height: calc(100vh - 60px);
+  overflow-y: auto; transition: transform .25s ease;
+}
+.sidebar h4 {
+  margin: 0 0 10px; font-size: 11px; text-transform: uppercase;
+  letter-spacing: 0.8px; color: var(--muted);
+}
+.nav-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; margin-bottom: 4px; border-radius: 9px;
+  color: var(--text); text-decoration: none; font-size: 13px; font-weight: 500;
+  border: 1px solid transparent; transition: all .15s;
+}
+.nav-link:hover { background: var(--primary-soft); color: var(--primary); }
+.nav-link .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; }
+.nav-link.done .dot { background: var(--success); border-color: var(--success); }
+.main {
+  flex: 1; min-width: 0; padding: 24px clamp(14px, 3vw, 40px) 80px;
+  max-width: 1040px; margin: 0 auto;
+}
+.hero {
+  background: linear-gradient(135deg, #4f46e5 0%, #0d9488 100%);
+  color: #ffffff; border-radius: 18px; padding: 28px 26px; margin-bottom: 24px;
+  box-shadow: 0 12px 30px rgba(79,70,229,0.22);
+}
+.hero .badge {
+  display: inline-block; padding: 4px 10px; border-radius: 999px;
+  background: rgba(255,255,255,0.20); font-size: 12px; font-weight: 700; margin-bottom: 10px;
+}
+.hero h1 { margin: 0 0 8px; font-size: clamp(22px, 3.2vw, 32px); line-height: 1.2; }
+.hero p { margin: 0; opacity: 0.94; font-size: 15px; max-width: 760px; }
+.section-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px 22px; margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+.sec-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.sec-head h2 { margin: 0; font-size: clamp(18px, 2.2vw, 22px); color: var(--text); }
+.done-btn {
+  padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.done-btn.is-done { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+.callout {
+  border-radius: 12px; padding: 14px 16px; margin: 14px 0;
+  border-left: 4px solid var(--primary); background: var(--primary-soft);
+}
+.callout.analogy { border-left-color: #ec4899; background: rgba(236,72,153,0.09); }
+.callout.tip { border-left-color: var(--accent); background: var(--accent-soft); }
+.callout.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.callout.danger { border-left-color: var(--danger); background: var(--danger-soft); }
+.callout strong.label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+.formula-box {
+  background: var(--formula-bg); color: var(--formula-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  padding: 14px 18px; border-radius: 12px; margin: 12px 0;
+  overflow-x: auto; font-size: 14px; line-height: 1.7;
+  border: 1px solid rgba(148,163,184,0.22);
+}
+.formula-box .f-title { color: #93c5fd; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; font-family: inherit; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 14px 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 14px 0; }
+.mini-card {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+}
+.mini-card h4 { margin: 0 0 6px; font-size: 15px; color: var(--primary); }
+.table-wrap { overflow-x: auto; margin: 14px 0; border-radius: 10px; border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--surface-2); font-weight: 700; color: var(--text); }
+tr:last-child td { border-bottom: none; }
+.tag {
+  display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  vertical-align: middle; margin-right: 4px;
+}
+.tag-pyq { background: var(--danger-soft); color: var(--danger); }
+.tag-practice { background: var(--accent-soft); color: var(--accent); }
+.tag-mock { background: var(--warn-soft); color: var(--warn); }
+.tag-ok { background: var(--success-soft); color: var(--success); }
+.tag-unit { background: var(--primary-soft); color: var(--primary); }
+.svg-wrap {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px; margin: 14px 0; text-align: center; overflow-x: auto;
+}
+.svg-wrap svg { max-width: 100%; height: auto; display: inline-block; }
+.lab-box {
+  background: var(--bg); border: 2px solid var(--primary); border-radius: 14px;
+  padding: 18px; margin: 16px 0;
+}
+.lab-box h3 { margin: 0 0 6px; color: var(--primary); font-size: 17px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0; }
+.ctrl { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; min-width: 130px; }
+.ctrl input[type="range"] { accent-color: var(--primary); cursor: pointer; }
+.ctrl input[type="number"], .ctrl select {
+  padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: 13px;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 9px; border: 1px solid transparent;
+  background: var(--primary); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+}
+.btn:hover { opacity: 0.92; }
+.btn.sec { background: var(--surface); color: var(--text); border-color: var(--border); }
+.btn.acc { background: var(--accent); color: #fff; }
+.btn.warn { background: var(--warn); color: #fff; }
+.btn.sm { padding: 5px 10px; font-size: 12px; }
+.qa-item {
+  border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  margin-bottom: 12px; background: var(--bg);
+}
+.qa-ans {
+  display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border);
+}
+.qa-ans.open { display: block; }
+/* Flashcards */
+.fc-stage { perspective: 1000px; max-width: 620px; margin: 14px auto; }
+.fc-card {
+  position: relative; width: 100%; min-height: 190px; cursor: pointer;
+  transform-style: preserve-3d; transition: transform .45s;
+}
+.fc-card.flipped { transform: rotateY(180deg); }
+.fc-face {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  border-radius: 14px; padding: 22px; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; text-align: center;
+  border: 2px solid var(--primary); background: var(--surface);
+}
+.fc-back { transform: rotateY(180deg); background: var(--surface-2); border-color: var(--accent); }
+.fc-controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+/* Quiz */
+.quiz-q { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; background: var(--bg); }
+.quiz-opt {
+  display: block; width: 100%; text-align: left; padding: 9px 12px; margin: 6px 0;
+  border-radius: 9px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); cursor: pointer; font-size: 13.5px;
+}
+.quiz-opt:hover { border-color: var(--primary); }
+.quiz-opt.correct { background: var(--success-soft); border-color: var(--success); color: var(--success); font-weight: 700; }
+.quiz-opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); font-weight: 700; }
+.quiz-exp { display: none; margin-top: 8px; font-size: 13px; padding: 10px; border-radius: 8px; background: var(--surface-2); }
+.quiz-exp.show { display: block; }
+.hidden-by-search { display: none !important; }
+@media (max-width: 860px) {
+  .sidebar {
+    position: fixed; left: 0; top: 60px; z-index: 85;
+    transform: translateX(-105%); box-shadow: var(--shadow);
+  }
+  .sidebar.open { transform: translateX(0); }
+}
+</style>
+</head>
+<body data-page-key="u3_mdp">
+<header class="topbar">
+  <button type="button" class="menu-btn" id="menuToggle" aria-label="Toggle menu">&#9776;</button>
+  <div class="brand">AIMLCZG512 DRL<small>Unit 03 • Core Math Foundation</small></div>
+  <div class="search-wrap"><input type="search" id="liveSearch" placeholder="Search concepts, formulas, PYQs..."></div>
+  <div class="progress-pill"><span>Progress</span><div class="pbar-mini"><span id="progressBar"></span></div><span id="progressLabel">0%</span></div>
+  <button type="button" class="theme-btn" id="themeToggle">Dark Mode</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <h4>On This Page</h4>
+    <a class="nav-link" href="#analogy"><span>1. Finite MDP & Dynamics</span><span class="dot"></span></a>
+<a class="nav-link" href="#returns"><span>2. Returns, Episodes & Discounting</span><span class="dot"></span></a>
+<a class="nav-link" href="#bellman"><span>3. Bellman Equations</span><span class="dot"></span></a>
+<a class="nav-link" href="#labs"><span>4. Interactive Labs (3)</span><span class="dot"></span></a>
+<a class="nav-link" href="#pyqs"><span>5. Unit 3 PYQs & Samples</span><span class="dot"></span></a>
+<a class="nav-link" href="#flashcards"><span>6. Flashcards</span><span class="dot"></span></a>
+<a class="nav-link" href="#quiz"><span>7. 10-Q Mastery Quiz</span><span class="dot"></span></a>
+<a class="nav-link" href="#audit"><span>8. Coverage Audit</span><span class="dot"></span></a>
+  </aside>
+  <main class="main">
+    <section class="hero">
+      <div class="badge">Unit 03 • Core Math Foundation</div>
+      <h1>Unit 3: Finite Markov Decision Processes</h1>
+      <p>Sutton & Barto Sec 3.1–3.8 • Master MDP dynamics, Markov property, backward & infinite returns, and Bellman Expectation vs Optimality equations.</p>
+    </section>
+    
+<section class="section-card" id="analogy">
+  <div class="sec-head">
+    <h2>1. What is a Finite MDP? (The Board Game &amp; Warehouse Robot Analogy)</h2>
+    <button type="button" class="done-btn" data-sec="analogy">Mark Done</button>
+  </div>
+  
+<div class="callout analogy">
+  <strong class="label">Real-Life Analogy — Chess &amp; Warehouse Delivery Robot</strong>
+  In a bandit, every pull was an isolated one-shot gamble. In a <strong>Finite Markov Decision Process (MDP)</strong>, your action moves you to a <em>new board square (state)</em>—and that future state decides what rewards you can earn next! And thanks to the <strong>Markov Property</strong> ("the future depends only on the present state, not how you got there"), a chessboard's current piece positions tell you everything you need without replaying the past 20 moves.
+</div>
+<p>A <strong>Finite MDP</strong> is formally a 5-tuple <code>(S, A, P, R, &gamma;)</code> with finite sets of states <em>S</em>, actions <em>A</em>, rewards <em>R</em>, and a 4-argument <strong>dynamics function</strong>:</p>
+<div class="formula-box">
+  <div class="f-title">MDP Dynamics &amp; Derived Quantities (TB Sec 3.1)</div>
+  p(s', r | s, a) = Pr{ S_(t+1) = s', R_(t+1) = r | S_t = s, A_t = a }<br>
+  State-Transition Probability: &nbsp; p(s' | s, a) = &Sigma;_r p(s', r | s, a)<br>
+  Expected Reward (s, a): &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; r(s, a) = &Sigma;_r r &middot; &Sigma;_(s') p(s', r | s, a)<br>
+  Expected Reward (s, a, s'): &nbsp;&nbsp;&nbsp; r(s, a, s') = [ &Sigma;_r r &middot; p(s', r | s, a) ] / p(s' | s, a)
+</div>
+<div class="callout tip">
+  <strong class="label">Lecture Worked Examples (Session 5)</strong>
+  <strong>Warehouse Robot:</strong> From state <em>s</em>, action <em>a</em> yields (+10, prob 0.7) to s', (+5, prob 0.1) to s', and (&minus;20, prob 0.2) to crash state. Therefore <code>p(s'|s,a) = 0.7 + 0.1 = 0.8</code>, and <code>r(s,a,s') = (10&times;0.7 + 5&times;0.1) / 0.8 = 7.5 / 0.8 = <strong>9.375</strong></code>!<br>
+  <strong>4&times;3 Gridworld:</strong> Intended move succeeds with 80%, slips left/right 10% each; step reward &minus;0.1; terminal +1 at (4,3) and &minus;1 at (4,2).<br>
+  <strong>Recycling Robot:</strong> States {High, Low}, actions {Search, Wait, Recharge} with transition probabilities &alpha;, &beta; and battery-depletion rescue penalty &minus;3.
+</div>
+<div class="svg-wrap">
+  <svg viewBox="0 0 680 190" width="660" height="185" role="img" aria-label="Recycling Robot MDP Transition Graph">
+    <defs><marker id="arrM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5"/></marker></defs>
+    <rect x="0" y="0" width="680" height="190" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+    <text x="340" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)">Recycling Robot Transition Graph (Classic Sutton &amp; Barto MDP)</text>
+    <circle cx="170" cy="105" r="40" fill="var(--primary-soft)" stroke="#4f46e5" stroke-width="2.5"/>
+    <text x="170" y="109" text-anchor="middle" font-weight="800" font-size="15" fill="var(--primary)">HIGH</text>
+    <circle cx="510" cy="105" r="40" fill="var(--warn-soft)" stroke="#d97706" stroke-width="2.5"/>
+    <text x="510" y="109" text-anchor="middle" font-weight="800" font-size="15" fill="var(--warn)">LOW</text>
+    <path d="M 210 92 Q 340 42 470 92" fill="none" stroke="#4f46e5" stroke-width="2.5" marker-end="url(#arrM)"/>
+    <text x="340" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">Search: prob (1&minus;&alpha;), r_search</text>
+    <path d="M 470 120 Q 340 168 210 120" fill="none" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrM)"/>
+    <text x="340" y="164" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">Recharge: prob 1.0, r = 0 &nbsp;|&nbsp; Search fail: prob (1&minus;&beta;), r = &minus;3</text>
+  </svg>
+</div>
+
+</section>
+
+<section class="section-card" id="returns">
+  <div class="sec-head">
+    <h2>2. Goals, Rewards, Returns &amp; Episodes (TB Sec 3.2–3.4)</h2>
+    <button type="button" class="done-btn" data-sec="returns">Mark Done</button>
+  </div>
+  
+<p><strong>The Reward Hypothesis:</strong> All of what we mean by goals and purposes can be well thought of as maximizing the expected value of the cumulative sum of a received scalar reward.</p>
+<div class="formula-box">
+  <div class="f-title">Discounted Return G_t &amp; Recursive Identity (Guaranteed Exam Formula!)</div>
+  G_t = R_(t+1) + &gamma; R_(t+2) + &gamma;&sup2; R_(t+3) + &hellip; = &Sigma;_(k=0..&infin;) &gamma;^k R_(t+k+1)<br>
+  <strong>Backward Recursion (Fastest for Exams!):</strong> &nbsp; G_t = R_(t+1) + &gamma; &middot; G_(t+1) &nbsp;&nbsp; (with G_T = 0)<br>
+  <strong>Constant Infinite Reward r (&gamma; &lt; 1):</strong> &nbsp;&nbsp; G_t = r / (1 &minus; &gamma;)
+</div>
+<ul>
+  <li><strong>Episodic tasks</strong> naturally break into episodes ending at a terminal state <em>T</em> (e.g., Tic-Tac-Toe, Maze).</li>
+  <li><strong>Continuing tasks</strong> run forever with no natural end (e.g., server load balancing, pole balancing). Discounting <code>0 &le; &gamma; &lt; 1</code> keeps returns finite!</li>
+  <li><strong>&gamma; = 0</strong> is completely <em>myopic</em> (cares only about immediate reward <em>R<sub>t+1</sub></em>). As <strong>&gamma; &rarr; 1</strong>, the agent becomes <em>farsighted</em>.</li>
+</ul>
+<div class="callout warn">
+  <strong class="label">Lecture Ex-1 Trap: Adding Constant +c to Every Reward (Session 4 PDF)</strong>
+  In a continuing task, adding <code>+c</code> (e.g., +10) to every reward shifts every return by <code>+c / (1 &minus; &gamma;)</code>—leaving optimal policies unchanged. <strong>Warning:</strong> In an <em>episodic</em> task (like a maze), adding a positive constant +10 makes the agent <em>avoid</em> the terminal goal so it can loop forever collecting +10!
+</div>
+
+</section>
+
+<section class="section-card" id="bellman">
+  <div class="sec-head">
+    <h2>3. Value Functions, Bellman Expectation &amp; Bellman Optimality (TB Sec 3.5–3.8)</h2>
+    <button type="button" class="done-btn" data-sec="bellman">Mark Done</button>
+  </div>
+  
+<p>A <strong>policy &pi;(a|s)</strong> maps states to action probabilities. To judge how good a policy is, we define two value functions:</p>
+<div class="grid-2">
+  <div class="mini-card">
+    <h4>State-Value Function v<sub>&pi;</sub>(s)</h4>
+    <p>Expected return starting from state <em>s</em> and following policy &pi; thereafter: <code>v_&pi;(s) = E_&pi;[ G_t | S_t = s ]</code>.</p>
+  </div>
+  <div class="mini-card">
+    <h4>Action-Value Function q<sub>&pi;</sub>(s, a)</h4>
+    <p>Expected return starting from <em>s</em>, taking action <em>a</em> first, then following &pi;: <code>q_&pi;(s,a) = E_&pi;[ G_t | S_t = s, A_t = a ]</code>.</p>
+  </div>
+</div>
+<div class="formula-box">
+  <div class="f-title">Bellman Expectation Equations (Average over Policy &pi; AND Dynamics p)</div>
+  v_&pi;(s) = &Sigma;_a &pi;(a|s) &middot; &Sigma;_(s',r) p(s',r | s,a) &middot; [ r + &gamma; v_&pi;(s') ]<br>
+  q_&pi;(s,a) = &Sigma;_(s',r) p(s',r | s,a) &middot; [ r + &gamma; &Sigma;_(a') &pi;(a'|s') q_&pi;(s',a') ]
+</div>
+<div class="formula-box">
+  <div class="f-title">Bellman Optimality Equations (MAX over Actions, Average over Dynamics p)</div>
+  v_*(s) = max_a &Sigma;_(s',r) p(s',r | s,a) &middot; [ r + &gamma; v_*(s') ]<br>
+  q_*(s,a) = &Sigma;_(s',r) p(s',r | s,a) &middot; [ r + &gamma; max_(a') q_*(s',a') ]
+</div>
+<div class="callout tip">
+  <strong class="label">Lecture 5&times;5 Gridworld Check &amp; Optimality Approximation (TB Sec 3.8)</strong>
+  <strong>5&times;5 Gridworld (&gamma;=0.9, uniform random policy):</strong> Special jump A&rarr;A' gives +10, B&rarr;B' gives +5; off-grid bumps give &minus;1. Center cell neighbors average <code>0.25&times;0.9&times;(2.3+0.7+0.4&minus;0.4) = 0.675 &approx; 0.7</code>!<br>
+  <strong>Why Expectation Precedes Max:</strong> The agent chooses action <em>a</em> <em>before</em> seeing the environment's random outcome, so we compute expected value per action first, then take <code>max_a</code>.<br>
+  <strong>Optimality &amp; Approximation (TB 3.8):</strong> Exact Bellman optimality is intractable for huge state spaces (e.g., chess/Backgammon) or compressed observations (Sample Q14), so practical RL approximates optimal policies focusing computation on frequently visited states.
+</div>
+
+</section>
+
+<section class="section-card" id="labs">
+  <div class="sec-head">
+    <h2>4. Interactive Labs — Master Returns, Discounting &amp; Bellman Equations</h2>
+    <button type="button" class="done-btn" data-sec="labs">Mark Done</button>
+  </div>
+  
+<div class="lab-box">
+  <h3>Lab 3A: Backward Return (G<sub>t</sub>) &amp; Infinite Geometric Calculator</h3>
+  <p>Preloaded with <strong>EC2 Set 1 Q5(a)</strong> (R = 3, &minus;1, 5, 2, 4, 1; &gamma; = 0.8). Adjust &gamma; or load <strong>EC2 Set 2 Q5(b)</strong> (R<sub>1</sub>=4, then infinite 3s)!</p>
+  <div class="controls">
+    <button type="button" class="btn sm" id="l3a_p1">Load EC2 Set 1 Q5(a)</button>
+    <button type="button" class="btn sm acc" id="l3a_p2">Load EC2 Set 2 Q5(b) Infinite</button>
+    <label class="ctrl">Discount &gamma;: <span id="l3a_g_val">0.80</span><input type="range" id="l3a_g" min="0" max="0.99" step="0.01" value="0.8"></label>
+  </div>
+  <div id="l3a_out" class="formula-box"></div>
+</div>
+
+<div class="lab-box">
+  <h3>Lab 3B: Lecture 1D Discounting Quiz (10 | b | c | d | 1)</h3>
+  <p>You start at state <strong>d</strong> (1 step from +1, 3 steps from +10). Slide <strong>&gamma;</strong> to see the exact threshold where going Left for the distant +10 beats grabbing the immediate +1!</p>
+  <div class="controls">
+    <label class="ctrl">Discount &gamma;: <span id="l3b_g_val">0.50</span><input type="range" id="l3b_g" min="0.1" max="0.99" step="0.01" value="0.5"></label>
+  </div>
+  <div id="l3b_out"></div>
+</div>
+
+<div class="lab-box">
+  <h3>Lab 3C: Bellman Expectation vs Optimality (Safe vs Risk — Sample Q13)</h3>
+  <p>At S: <strong>Safe</strong> pays +4 and ends. <strong>Risk</strong> reaches H (+2, then Finish +6) with prob <em>p</em>, or fails (&minus;2, ends) with prob 1&minus;<em>p</em>. Policy picks Risk with prob &pi;(Risk|S)=0.4. Slide <em>p</em> and <em>&gamma;</em>!</p>
+  <div class="controls">
+    <label class="ctrl">Success prob p: <span id="l3c_p_val">0.75</span><input type="range" id="l3c_p" min="0" max="1" step="0.05" value="0.75"></label>
+    <label class="ctrl">Discount &gamma;: <span id="l3c_g_val">0.80</span><input type="range" id="l3c_g" min="0.1" max="1" step="0.05" value="0.8"></label>
+  </div>
+  <div id="l3c_out"></div>
+</div>
+
+</section>
+
+<section class="section-card" id="pyqs">
+  <div class="sec-head">
+    <h2>5. Unit 3 Verbatim PYQs &amp; Official Practice Questions</h2>
+    <button type="button" class="done-btn" data-sec="pyqs">Mark Done</button>
+  </div>
+  
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ — EC2 Set 1 Q2 (6 Marks)</span> <strong>Hospital Triage Agent MDP &amp; Bellman Optimality</strong></div>
+  <div><p>A hospital triage agent decides whether to (1) immediately <strong>Admit</strong> a patient, or (2) <strong>Observe</strong> for 30 min. After admission: recovers (prob 0.8, +10) or deteriorates (prob 0.2, &minus;5; note part c confirms &minus;5). After observation: improves &amp; discharged (prob 0.6, +3) or still requires admission (prob 0.4, +2), applying the same admission transition.<br>(a) Formally define the MDP (states, actions, transitions, rewards). [2M] (b) Write Bellman optimality equations V*(s) for each non-terminal state (&gamma;=0.9). [2M] (c) Impact if deterioration reward changes from &minus;5 to 0? [2M]</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_u3p1">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_u3p1"><p><strong>(a) MDP Definition:</strong><br>&bull; Non-terminal states: <code>S = {Triage (S_0), Admit_State (S_A)}</code>; Terminal states: <code>{Recovered, Deteriorated, Discharged}</code> (V*=0).<br>&bull; Actions: At S<sub>0</sub>: {Admit, Observe}; At S<sub>A</sub>: {Treat/Admit-outcome}.<br>&bull; Transitions/Rewards: From S<sub>0</sub>: Admit goes directly to admission outcomes (0.8 &rarr; +10, 0.2 &rarr; &minus;5); Observe goes 0.6 &rarr; Discharged (+3), 0.4 &rarr; S<sub>A</sub> (+2).<br><strong>(b) Bellman Optimality (&gamma;=0.9):</strong><br><code>V*(S_A) = 0.8(10 + 0.9&times;0) + 0.2(&minus;5 + 0.9&times;0) = 8 &minus; 1 = <strong>7.0</strong></code>.<br><code>V*(S_0) = max( Q*(S_0, Admit), Q*(S_0, Observe) )</code><br>&bull; <code>Q*(S_0, Admit) = V*(S_A) = <strong>7.0</strong></code><br>&bull; <code>Q*(S_0, Observe) = 0.6(3 + 0) + 0.4(2 + 0.9&times;V*(S_A)) = 1.8 + 0.4(2 + 6.3) = 1.8 + 3.32 = <strong>5.12</strong></code>.<br>Thus <code>V*(S_0) = max(7.0, 5.12) = <strong>7.0</strong></code> (Optimal: Admit immediately).<br><strong>(c) Deterioration &minus;5 &rarr; 0:</strong> Admission value rises from 7.0 to <code>0.8(10)+0.2(0) = 8.0</code>, while Observe rises to <code>1.8 + 0.4(2 + 0.9&times;8) = 5.48</code>. The gap widens in favor of immediate admission because removing the downside penalty reduces the value of waiting to observe.</p></div>
+</div>
+
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-pyq">ACTUAL PYQ — EC2 Set 1 Q5(a) &amp; Set 2 Q5(b,c)</span> <strong>Exact Return Calculations &amp; Q<sub>&pi;</sub> Recursion</strong></div>
+  <div><p><strong>Set 1 Q5(a):</strong> &gamma;=0.8, T=6: R<sub>1</sub>=3, R<sub>2</sub>=&minus;1, R<sub>3</sub>=5, R<sub>4</sub>=2, R<sub>5</sub>=4, R<sub>6</sub>=1. Compute G<sub>0</sub>..G<sub>6</sub>. [2M]<br><strong>Set 2 Q5(b):</strong> &gamma;=0.7, R<sub>1</sub>=4 followed by infinite 3s (R<sub>2</sub>=R<sub>3</sub>=&hellip;=3). Compute G<sub>1</sub> and G<sub>0</sub>. [2M]<br><strong>Set 2 Q5(c):</strong> Write recursive form of Q<sub>&pi;</sub>(s,a) and explain the role of recursion. [2M]</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_u3p2">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_u3p2"><p><strong>Set 1 Q5(a) (Work backwards!):</strong><br>G<sub>6</sub> = <strong>0</strong><br>G<sub>5</sub> = 1 + 0.8(0) = <strong>1.0</strong><br>G<sub>4</sub> = 4 + 0.8(1) = <strong>4.8</strong><br>G<sub>3</sub> = 2 + 0.8(4.8) = <strong>5.84</strong><br>G<sub>2</sub> = 5 + 0.8(5.84) = <strong>9.672</strong><br>G<sub>1</sub> = &minus;1 + 0.8(9.672) = <strong>6.7376</strong><br>G<sub>0</sub> = 3 + 0.8(6.7376) = <strong>8.3901</strong>.<br><strong>Set 2 Q5(b):</strong><br>G<sub>1</sub> = 3 + 0.7(3) + 0.7&sup2;(3) + &hellip; = 3 / (1 &minus; 0.7) = 3 / 0.3 = <strong>10.0</strong>.<br>G<sub>0</sub> = R<sub>1</sub> + &gamma;G<sub>1</sub> = 4 + 0.7(10) = <strong>11.0</strong>.<br><strong>Set 2 Q5(c):</strong> <code>Q_&pi;(s,a) = &Sigma;_(s',r) p(s',r|s,a)[r + &gamma;&Sigma;_(a') &pi;(a'|s') Q_&pi;(s',a')]</code>. Recursion decomposes a long multi-step future return into an immediate reward plus the discounted value of the next state-action pair, enabling DP/TD bootstrapping without simulating infinite horizons.</p></div>
+</div>
+
+<div class="qa-item">
+  <div style="margin-bottom:6px;"><span class="tag tag-practice">PRACTICE — EC2 Samples Q10–Q14 Summary</span> <strong>All 5 Official Finite MDP Practice Problems (Full Solutions in Module 06)</strong></div>
+  <div><p><strong>Q10 (Markov Test):</strong> Printer queue length W=2 alone fails Markov property because remaining service time (1 min vs 5 min) changes P(W'=1) from 1 to 0. Sufficient state = (W, remaining service time).<br><strong>Q11 (5-Day Launch):</strong> Rewards 2,&minus;1,0,4,8: at &gamma;=0.5, G<sub>0</sub>=2.5 (immediate +4 wins); at &gamma;=1, G<sub>0</sub>=13 (campaign wins); break-even final bonus B &ge; 32.<br><strong>Q12 (Continuing Service Cutoff):</strong> r=3/hr, &gamma;=0.9 &rArr; v = 3/0.1 = 30. 3-hour log gives 8.13 (omitted tail = 21.87!). Need n &ge; 22 hours for tail &le; 10%.<br><strong>Q13 (Safe vs Risk):</strong> v<sub>&pi;</sub>(S)=4.24, v<sub>*</sub>(S)=4.60; Safe strictly optimal for p &lt; 15/22.<br><strong>Q14 (State Compression):</strong> Merging Light/Heavy jobs loses 6.6 &minus; 5.2 = 1.4/job; randomization cannot recover it; perfect sensor costing 1.2 yields +0.2 net gain.</p></div>
+  <div style="margin-top:10px;"><button type="button" class="btn sm sec toggle-ans-btn" data-target="ans_u3p3">Show Model Answer</button></div>
+  <div class="qa-ans" id="ans_u3p3"><p>See <strong>Module 06 (PYQ &amp; Practice Bank)</strong> for full worked equations for every sub-part of Q10–Q14!</p></div>
+</div>
+
+</section>
+
+<section class="section-card" id="flashcards">
+  <div class="sec-head">
+    <h2>Interactive Flip Flashcards — Unit 3</h2>
+    <button type="button" class="done-btn" data-sec="flashcards">Mark Done</button>
+  </div>
+  
+<p>Click the card (or press <strong>Flip Card</strong>) to test your recall before peeking at the answer.</p>
+<div id="flashcardApp">
+  <div class="fc-stage">
+    <div class="fc-card" id="fcCard">
+      <div class="fc-face"><span class="tag tag-unit" style="margin-bottom:8px;">QUESTION</span><div id="fcFront" style="font-size:16px;font-weight:700;"></div></div>
+      <div class="fc-face fc-back"><span class="tag tag-ok" style="margin-bottom:8px;">ANSWER</span><div id="fcBack" style="font-size:14.5px;"></div></div>
+    </div>
+  </div>
+  <div class="fc-controls">
+    <button type="button" class="btn sec sm" id="fcPrev">&larr; Prev</button>
+    <button type="button" class="btn sm" id="fcFlip">Flip Card</button>
+    <button type="button" class="btn sec sm" id="fcNext">Next &rarr;</button>
+    <button type="button" class="btn acc sm" id="fcShuffle">Shuffle</button>
+  </div>
+  <div id="fcCounter" style="text-align:center;margin-top:8px;font-size:13px;color:var(--muted);font-weight:600;"></div>
+</div>
+
+</section>
+
+<section class="section-card" id="quiz">
+  <div class="sec-head">
+    <h2>10-Question Mastery Quiz — Unit 3</h2>
+    <button type="button" class="done-btn" data-sec="quiz">Mark Done</button>
+  </div>
+  
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+  <span id="quizScore" class="tag tag-unit" style="font-size:13px;padding:5px 12px;">Score: 0 / 10</span>
+  <button type="button" class="btn sm sec" id="quizReset">Reset Quiz</button>
+</div>
+<div id="quizApp"></div>
+
+</section>
+
+<section class="section-card" id="audit">
+  <div class="sec-head">
+    <h2>8. Source Coverage Audit — Unit 3</h2>
+    <button type="button" class="done-btn" data-sec="audit">Mark Done</button>
+  </div>
+  
+<div class="table-wrap"><table>
+  <thead><tr><th>Source Reference</th><th>Topic Covered</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>Session 4 PDF (25 pp) &amp; Session 5 PPTX (Slides 1–42)</td><td>Agent-Environment interface, Markov property, 4&times;3 Gridworld, Warehouse Robot (9.375), Recycling Robot, Cart-Pole, Ex-1 +c shift, 5&times;5 Gridworld (0.675), Discounting Quiz, Bellman Expectation &amp; Optimality</td><td><span class="tag tag-ok">VERIFIED</span></td></tr>
+    <tr><td>DRL EC2 Samples Q10–Q14</td><td>Markov queue sufficiency, 5-day backward returns, continuing log cutoff tail, Safe/Risk Bellman, State compression</td><td><span class="tag tag-ok">VERIFIED</span></td></tr>
+    <tr><td>EC2 Set 1 Q2 &amp; Q5a, Set 2 Q5b-c, EC3 Set 2 Q1d</td><td>Hospital Triage MDP, finite &amp; infinite returns, Q_&pi; recursion</td><td><span class="tag tag-ok">VERIFIED</span></td></tr>
+  </tbody>
+</table></div>
+
+</section>
+
+  </main>
+</div>
+<script>
+window.FLASHCARDS = [{"q": "State the Markov Property in plain English.", "a": "The future (next state &amp; reward) depends <strong>only on the current state and action</strong>, not on the earlier history of how we arrived there."}, {"q": "Write the backward recursive formula for Return G_t.", "a": "<code>G_t = R_(t+1) + &gamma; &middot; G_(t+1)</code> with <code>G_T = 0</code> at termination."}, {"q": "If a continuing task gives constant reward r every step (&gamma; &lt; 1), what is G_t?", "a": "<code>G_t = r / (1 &minus; &gamma;)</code>. Example: r=3, &gamma;=0.9 &rArr; 3 / 0.1 = 30."}, {"q": "What happens if you add constant +c to every reward in an episodic maze task?", "a": "The agent may <strong>avoid terminating</strong> and loop forever to collect infinite +c! (In continuing tasks, it merely shifts all returns by c/(1&minus;&gamma;).)"}, {"q": "How do Bellman Expectation and Bellman Optimality equations differ?", "a": "<strong>Expectation</strong> averages over policy probabilities <code>&Sigma;_a &pi;(a|s)</code>; <strong>Optimality</strong> takes <code>max_a</code> over actions."}, {"q": "Why must expectation over outcomes precede max_a in Bellman Optimality?", "a": "Because the agent must choose its action <em>before</em> seeing the environment's random outcome, so it maximizes expected return per action."}, {"q": "How do you compute expected reward r(s,a,s') from p(s',r|s,a)?", "a": "<code>r(s,a,s') = [&Sigma;_r r &middot; p(s',r|s,a)] / p(s'|s,a)</code> (Warehouse Robot example: 7.5 / 0.8 = 9.375)."}, {"q": "What happens if a continuing log is truncated at hour 3 and treated as terminal?", "a": "You drop the discounted future tail <code>&gamma;&sup3; v</code>, severely underestimating the true continuing value (Sample Q12: loses 21.87 out of 30!)."}, {"q": "What is the relationship between v_*(s) and q_*(s,a)?", "a": "<code>v_*(s) = max_a q_*(s,a)</code>."}, {"q": "Why does state compression (merging two distinct states) hurt optimal return?", "a": "The agent is forced to pick one shared action (or mixture) for both states; even randomization gives a linear average strictly below separate optimal actions."}];
+window.QUIZ_DATA = [{"q": "A continuing service earns r = 4 every hour with &gamma; = 0.8. What is its true continuing value v?", "opts": ["4.0", "16.0", "20.0", "32.0"], "ans": 2, "exp": "v = r / (1 - &gamma;) = 4 / (1 - 0.8) = 4 / 0.2 = 20."}, {"q": "For rewards R_1 = 2, R_2 = 4, R_3 = 8 with &gamma; = 0.5 and T = 3, what is G_0?", "opts": ["14.0", "6.0", "8.0", "7.0"], "ans": 1, "exp": "G_2 = 8, G_1 = 4 + 0.5(8) = 8, G_0 = 2 + 0.5(8) = 6.0."}, {"q": "Why does printer queue length W alone fail the Markov property in Sample Q10?", "opts": ["Because rewards are negative", "Because two histories with the same W=2 have different remaining service times and different next-state probabilities", "Because W is finite", "Because &gamma; < 1"], "ans": 1, "exp": "Same observation W=2 and action 'reject' yields P(W'=1)=1 under h_1 vs 0 under h_2."}, {"q": "When &gamma; = 0, an MDP agent behaves:", "opts": ["Completely farsightedly", "Completely myopically, maximizing only immediate expected reward R_{t+1}", "Randomly", "Like Monte Carlo"], "ans": 1, "exp": "At &gamma;=0, all future terms vanish and G_t = R_{t+1}."}, {"q": "In the Warehouse Robot example, action a reaches s' with (+10, prob 0.7) and (+5, prob 0.1). What is r(s, a, s')?", "opts": ["7.5", "9.375", "15.0", "8.0"], "ans": 1, "exp": "p(s'|s,a) = 0.8, so r(s,a,s') = (0.7*10 + 0.1*5) / 0.8 = 7.5 / 0.8 = 9.375."}, {"q": "Which equation defines the Bellman Optimality equation for v_*(s)?", "opts": ["v_*(s) = &Sigma;_a &pi;(a|s) q_*(s,a)", "v_*(s) = max_a &Sigma;_(s',r) p(s',r|s,a)[r + &gamma; v_*(s')]", "v_*(s) = &Sigma;_(s',r) p(s',r|s,a) max_a [r + &gamma; v_*(s')]", "v_*(s) = r(s) + v_*(s')"], "ans": 1, "exp": "Expectation over environment dynamics comes inside max_a."}, {"q": "In EC2 Set 2 Q5(b), &gamma; = 0.7, R_1 = 4, and R_2 = R_3 = ... = 3 forever. What is G_0?", "opts": ["10.0", "11.0", "13.0", "7.0"], "ans": 1, "exp": "G_1 = 3/(1-0.7) = 10, so G_0 = 4 + 0.7(10) = 11.0."}, {"q": "If a deterministic policy is optimal for an MDP, can there still be multiple optimal policies?", "opts": ["No, optimal policy is always unique", "Yes, whenever two actions tie for the same maximal q_*(s,a), though v_*(s) is unique", "Only when &gamma; = 0", "Only in bandits"], "ans": 1, "exp": "All optimal policies share the unique optimal value function v_*(s), even if ties yield multiple optimal policies."}, {"q": "In a 1D grid [10 | b | c | d | 1] starting at d (1 step to +1, 3 steps to +10), going left to +10 gives 10&gamma;&sup2; while right gives 1. At &gamma; = 0.2, which way is optimal?", "opts": ["Left to +10 (value 0.4)", "Right to +1 (value 1.0)", "Tie", "Stay at d"], "ans": 1, "exp": "10*(0.2)^2 = 0.4 < 1.0, so the near +1 wins at low &gamma;."}, {"q": "In Sample Q14 (state compression), why can't a randomized memoryless policy recover the full-state optimal return?", "opts": ["Because probabilities don't sum to 1", "Because any mixture V(u) = u V_F + (1-u) V_C is linear and bounded above by max(V_F, V_C)", "Because rewards are negative", "Because &gamma; = 1"], "ans": 1, "exp": "A convex combination of two action values can never exceed the larger deterministic shared action."}];
+
+(function() {
+  const PAGE_KEY = document.body.getAttribute('data-page-key') || 'drl_page';
+  function lsGet(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch(e) { return def; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+
+  // Theme
+  const savedTheme = lsGet('drl_theme', 'light');
+  if (savedTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  const themeBtn = document.getElementById('themeToggle');
+  function syncThemeBtn() {
+    if (!themeBtn) return;
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    themeBtn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+  }
+  syncThemeBtn();
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      lsSet('drl_theme', next);
+      syncThemeBtn();
+    });
+  }
+
+  // Mobile sidebar
+  const menuBtn = document.getElementById('menuToggle');
+  const sidebar = document.getElementById('sidebar');
+  if (menuBtn && sidebar) {
+    menuBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+    sidebar.querySelectorAll('a').forEach(a => a.addEventListener('click', () => sidebar.classList.remove('open')));
+  }
+
+  // Live search
+  const searchInput = document.getElementById('liveSearch');
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      document.querySelectorAll('.section-card').forEach(sec => {
+        if (!q || sec.textContent.toLowerCase().includes(q)) sec.classList.remove('hidden-by-search');
+        else sec.classList.add('hidden-by-search');
+      });
+    });
+  }
+
+  // Progress tracking
+  const doneMap = lsGet('drl_done_' + PAGE_KEY, {});
+  function updateProgress() {
+    const secs = Array.from(document.querySelectorAll('.section-card[id]'));
+    if (!secs.length) return;
+    let count = 0;
+    secs.forEach(s => {
+      const id = s.id;
+      const isDone = !!doneMap[id];
+      if (isDone) count++;
+      const btn = s.querySelector('.done-btn');
+      if (btn) {
+        btn.classList.toggle('is-done', isDone);
+        btn.textContent = isDone ? 'Completed' : 'Mark Done';
+      }
+      const nav = document.querySelector('.nav-link[href="#' + id + '"]');
+      if (nav) nav.classList.toggle('done', isDone);
+    });
+    const pct = Math.round((count / secs.length) * 100);
+    const lbl = document.getElementById('progressLabel');
+    const bar = document.getElementById('progressBar');
+    if (lbl) lbl.textContent = pct + '%';
+    if (bar) bar.style.width = pct + '%';
+  }
+  document.querySelectorAll('.done-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-sec');
+      doneMap[id] = !doneMap[id];
+      lsSet('drl_done_' + PAGE_KEY, doneMap);
+      updateProgress();
+    });
+  });
+  updateProgress();
+
+  // Toggleable QA answers
+  document.querySelectorAll('.toggle-ans-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.getAttribute('data-target'));
+      if (!target) return;
+      const open = target.classList.toggle('open');
+      btn.textContent = open ? 'Hide Model Answer' : 'Show Model Answer';
+    });
+  });
+
+})();
+
+
+(function() {
+  // Flashcards engine
+  const fcRoot = document.getElementById('flashcardApp');
+  if (fcRoot && window.FLASHCARDS && window.FLASHCARDS.length) {
+    let cards = window.FLASHCARDS.slice();
+    let idx = 0;
+    const cardEl = document.getElementById('fcCard');
+    const qEl = document.getElementById('fcFront');
+    const aEl = document.getElementById('fcBack');
+    const cEl = document.getElementById('fcCounter');
+    function renderCard() {
+      cardEl.classList.remove('flipped');
+      qEl.innerHTML = cards[idx].q;
+      aEl.innerHTML = cards[idx].a;
+      cEl.textContent = 'Card ' + (idx + 1) + ' of ' + cards.length;
+    }
+    cardEl.addEventListener('click', () => cardEl.classList.toggle('flipped'));
+    document.getElementById('fcFlip').addEventListener('click', () => cardEl.classList.toggle('flipped'));
+    document.getElementById('fcPrev').addEventListener('click', () => { idx = (idx - 1 + cards.length) % cards.length; renderCard(); });
+    document.getElementById('fcNext').addEventListener('click', () => { idx = (idx + 1) % cards.length; renderCard(); });
+    document.getElementById('fcShuffle').addEventListener('click', () => {
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
+      idx = 0; renderCard();
+    });
+    renderCard();
+  }
+
+})();
+
+
+(function() {
+  // Quiz engine
+  const quizRoot = document.getElementById('quizApp');
+  if (quizRoot && window.QUIZ_DATA && window.QUIZ_DATA.length) {
+    let score = 0, answered = {};
+    const scoreEl = document.getElementById('quizScore');
+    function renderQuiz() {
+      score = 0; answered = {};
+      if (scoreEl) scoreEl.textContent = 'Score: 0 / ' + window.QUIZ_DATA.length;
+      quizRoot.innerHTML = window.QUIZ_DATA.map((item, qi) => `
+        <div class="quiz-q" data-qi="${qi}">
+          <div style="font-weight:700;margin-bottom:8px;">Q${qi+1}. ${item.q}</div>
+          ${item.opts.map((o, oi) => `<button type="button" class="quiz-opt" data-qi="${qi}" data-oi="${oi}">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')}
+          <div class="quiz-exp" id="qexp_${qi}"><strong>Explanation:</strong> ${item.exp}</div>
+        </div>
+      `).join('');
+      quizRoot.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qi = Number(btn.getAttribute('data-qi'));
+          const oi = Number(btn.getAttribute('data-oi'));
+          if (answered[qi] !== undefined) return;
+          answered[qi] = oi;
+          const correctIdx = window.QUIZ_DATA[qi].ans;
+          const box = btn.closest('.quiz-q');
+          box.querySelectorAll('.quiz-opt').forEach((b, i) => {
+            if (i === correctIdx) b.classList.add('correct');
+            else if (i === oi) b.classList.add('wrong');
+          });
+          if (oi === correctIdx) score++;
+          if (scoreEl) scoreEl.textContent = 'Score: ' + score + ' / ' + window.QUIZ_DATA.length;
+          const exp = document.getElementById('qexp_' + qi);
+          if (exp) exp.classList.add('show');
+        });
+      });
+    }
+    const resetBtn = document.getElementById('quizReset');
+    if (resetBtn) resetBtn.addEventListener('click', renderQuiz);
+    renderQuiz();
+  }
+})();
+
+
+(function() {
+  let mode3a = 'finite';
+  function render3a() {
+    const g = parseFloat(document.getElementById('l3a_g').value);
+    document.getElementById('l3a_g_val').textContent = g.toFixed(2);
+    if (mode3a === 'finite') {
+      const R = [3, -1, 5, 2, 4, 1];
+      let G = new Array(R.length + 1).fill(0);
+      for (let t = R.length - 1; t >= 0; t--) G[t] = R[t] + g * G[t+1];
+      let lines = ['Finite Episode: R = [3, -1, 5, 2, 4, 1], T = 6, gamma = ' + g.toFixed(2)];
+      for (let t = R.length; t >= 0; t--) {
+        lines.push('G_' + t + ' = ' + (t === R.length ? '0.0000 (terminal)' : R[t] + ' + ' + g.toFixed(2) + '*(' + G[t+1].toFixed(4) + ') = ' + G[t].toFixed(4)));
+      }
+      document.getElementById('l3a_out').textContent = lines.join('\n');
+    } else {
+      const g1 = 3 / (1 - g);
+      const g0 = 4 + g * g1;
+      document.getElementById('l3a_out').textContent =
+        'Infinite Sequence: R_1 = 4, R_2 = R_3 = ... = 3, gamma = ' + g.toFixed(2) + '\n' +
+        'G_1 = 3 / (1 - ' + g.toFixed(2) + ') = ' + g1.toFixed(4) + '\n' +
+        'G_0 = 4 + ' + g.toFixed(2) + ' * ' + g1.toFixed(4) + ' = ' + g0.toFixed(4);
+    }
+  }
+  document.getElementById('l3a_p1').addEventListener('click', () => { mode3a = 'finite'; document.getElementById('l3a_g').value = 0.8; render3a(); });
+  document.getElementById('l3a_p2').addEventListener('click', () => { mode3a = 'inf'; document.getElementById('l3a_g').value = 0.7; render3a(); });
+  document.getElementById('l3a_g').addEventListener('input', render3a);
+  render3a();
+
+  // Lab 3B
+  function render3b() {
+    const g = parseFloat(document.getElementById('l3b_g').value);
+    document.getElementById('l3b_g_val').textContent = g.toFixed(2);
+    const vRight = 1.0;
+    const vLeft = 10 * g * g;
+    const win = vLeft > vRight ? 'Go LEFT toward +10!' : 'Go RIGHT for immediate +1!';
+    document.getElementById('l3b_out').innerHTML = `
+      <div class="grid-2">
+        <div class="mini-card"><h4>Go Left to +10 (3 transitions: &gamma;&sup2;&times;10)</h4><div style="font-size:22px;font-weight:800;">${vLeft.toFixed(3)}</div></div>
+        <div class="mini-card"><h4>Go Right to +1 (1 transition: 1.0)</h4><div style="font-size:22px;font-weight:800;">${vRight.toFixed(3)}</div></div>
+      </div>
+      <div class="callout ${vLeft > vRight ? 'tip' : 'warn'}"><strong>Optimal Choice at d:</strong> ${win} (Flip threshold: &gamma; = &radic;0.1 &approx; 0.316)</div>
+    `;
+  }
+  document.getElementById('l3b_g').addEventListener('input', render3b);
+  render3b();
+
+  // Lab 3C
+  function render3c() {
+    const p = parseFloat(document.getElementById('l3c_p').value);
+    const g = parseFloat(document.getElementById('l3c_g').value);
+    document.getElementById('l3c_p_val').textContent = p.toFixed(2);
+    document.getElementById('l3c_g_val').textContent = g.toFixed(2);
+    const qSafe = 4.0;
+    const qRisk = p * (2 + g * 6) + (1 - p) * (-2);
+    const vPi = 0.4 * qRisk + 0.6 * qSafe;
+    const vStar = Math.max(qSafe, qRisk);
+    document.getElementById('l3c_out').innerHTML = `
+      <div class="grid-3">
+        <div class="mini-card"><h4>q(S, Safe)</h4><div style="font-size:20px;font-weight:800;">${qSafe.toFixed(2)}</div></div>
+        <div class="mini-card"><h4>q(S, Risk)</h4><div style="font-size:20px;font-weight:800;">${qRisk.toFixed(2)}</div></div>
+        <div class="mini-card"><h4>v<sub>&pi;</sub>(S) vs v<sub>*</sub>(S)</h4><div style="font-size:18px;font-weight:800;">${vPi.toFixed(2)} &rarr; ${vStar.toFixed(2)}</div><div style="font-size:12px;color:var(--success);">Best: ${qRisk >= qSafe ? 'Risk' : 'Safe'}</div></div>
+      </div>
+    `;
+  }
+  ['l3c_p','l3c_g'].forEach(id => document.getElementById(id).addEventListener('input', render3c));
+  render3c();
+})();
+
+</script>
+
+<div id="bundleDock" style="position:fixed;right:16px;bottom:16px;z-index:999;font-family:inherit;">
+  <div id="dockDrawer" style="display:none;position:absolute;right:0;bottom:48px;width:265px;max-height:65vh;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px;box-shadow:var(--shadow);">
+    <a href="index.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--primary);font-weight:800;font-size:12.5px;border-bottom:1px solid var(--border);margin-bottom:4px;">Home Hub (index.html)</a>
+    <a href="00_Course_Overview.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">00 • Course Overview & Roadmap</a><a href="01_Unit_1_Intro_to_RL.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">01 • Unit 1: Intro to RL</a><a href="02_Unit_2_Multi_Armed_Bandits.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">02 • Unit 2: Multi-Armed Bandits</a><a href="03_Unit_3_Finite_MDPs.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;background:var(--primary-soft);font-weight:700;">03 • Unit 3: Finite MDPs</a><a href="04_Unit_4_Dynamic_Programming.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">04 • Unit 4: Dynamic Programming</a><a href="05_Unit_5_Monte_Carlo_Methods.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">05 • Unit 5: Monte Carlo Methods</a><a href="06_PYQ_Practice.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">06 • PYQ & Practice Bank (42 Qs)</a><a href="07_Final_Revision.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">07 • Night-Before Formula Sheet</a><a href="08_Mock_Examination.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">08 • Timed 30-Mark Mock Exam</a><a href="09_Coverage_Audit.html" style="display:block;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--text);font-size:12.5px;">09 • 100% Coverage Audit</a>
+  </div>
+  <div style="display:flex;gap:6px;background:var(--surface);border:1px solid var(--border);padding:6px;border-radius:999px;box-shadow:var(--shadow);">
+    <a href="02_Unit_2_Multi_Armed_Bandits.html" style="padding:6px 10px;border-radius:999px;text-decoration:none;color:var(--text);font-size:12px;font-weight:700;background:var(--bg);">&larr; Prev</a>
+    <button type="button" id="dockToggle" style="padding:6px 11px;border-radius:999px;border:none;background:var(--primary);color:#fff;font-size:12px;font-weight:700;cursor:pointer;">All Modules</button>
+    <a href="04_Unit_4_Dynamic_Programming.html" style="padding:6px 10px;border-radius:999px;text-decoration:none;color:var(--text);font-size:12px;font-weight:700;background:var(--bg);">Next &rarr;</a>
+  </div>
+</div>
+<script>document.getElementById('dockToggle').addEventListener('click',function(){var d=document.getElementById('dockDrawer');d.style.display=d.style.display==='block'?'none':'block';});</script>
+</body>
+</html>
